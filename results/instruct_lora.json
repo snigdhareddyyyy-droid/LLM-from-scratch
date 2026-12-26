@@ -1,0 +1,787 @@
+{
+  "method": "lora",
+  "size": "124M",
+  "learning_rate": 0.0005,
+  "epochs": 2,
+  "seed": 123,
+  "device": "cpu",
+  "trained_parameters": 294912,
+  "training_seconds": 283,
+  "saved_megabytes": 1.2,
+  "entries": {
+    "train": 913,
+    "validation": 55,
+    "test": 107
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.5989983444175386,
+      "val_loss": 1.4911345481872558
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.2675080411612145,
+      "val_loss": 1.4573843240737916
+    }
+  ],
+  "before": {
+    "test_loss": 3.543751793078997,
+    "exact_answers": 0
+  },
+  "after": {
+    "test_loss": 1.4448288237918563,
+    "exact_answers": 4
+  },
+  "test_answers": [
+    {
+      "instruction": "What is the melting point of iron?",
+      "input": "",
+      "output": "The melting point of iron is approximately 1538 degrees Celsius.",
+      "before": "The melting point of iron is about 1.5 degrees Celsius.\n\n### Response:\n\nThe melting point of iron is about 1.5 degrees Celsius.\n\n### Response:\n\nThe melting point of iron is about 1.5 degrees Celsius.\n\n### Response:",
+      "after": "The melting point of iron is about 1,200 degrees Celsius."
+    },
+    {
+      "instruction": "Create a palindrome using the word 'racecar'.",
+      "input": "",
+      "output": "A racecar.",
+      "before": "Create a palindrome using the word 'racecar'.\n\n### Response:\n\nCreate a palindrome using the word 'racecar'.\n\n### Response:\n\nCreate a palindrome using the word 'racecar'.\n\n### Response:\n\nCreate a",
+      "after": "The palindrome is a color of the sun."
+    },
+    {
+      "instruction": "Convert 2 liters to milliliters.",
+      "input": "",
+      "output": "2 liters is 2000 milliliters.",
+      "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response",
+      "after": "2 liters is approximately 1 liter."
+    },
+    {
+      "instruction": "Name the device used to measure wind speed.",
+      "input": "",
+      "output": "The device used to measure wind speed is an anemometer.",
+      "before": "Name the device used to measure wind speed.\n\n### Response:\n\nName the device used to measure wind speed.\n\n### Response:\n\nName the device used to measure wind speed.\n\n### Response:\n\nName the device used to measure wind speed.",
+      "after": "The device used to measure wind speed is a windmeter."
+    },
+    {
+      "instruction": "What is the opposite of 'light'?",
+      "input": "",
+      "output": "The opposite of 'light' is 'heavy'.",
+      "before": "What is the opposite of 'light'?\n\n### Response:\n\nWhat is the opposite of 'light'?\n\n### Response:\n\nWhat is the opposite of 'light'?\n\n### Response:\n\nWhat is the opposite of 'light'?\n\n### Response:",
+      "after": "The opposite of 'light' is 'dark'."
+    },
+    {
+      "instruction": "What is the hypotenuse of a right triangle with legs of 3 cm and 4 cm?",
+      "input": "",
+      "output": "The hypotenuse of the triangle is 5 cm.",
+      "before": "The right triangle is a right triangle with legs of 3 cm and 4 cm.\n\n### Response:\n\nThe right triangle is a right triangle with legs of 3 cm and 4 cm.\n\n### Response:\n\nThe right triangle is a right triangle with legs of 3 cm and",
+      "after": "The hypotenuse of the triangle is the hypotenuse of the right triangle."
+    },
+    {
+      "instruction": "What is the boiling point of mercury in Celsius?",
+      "input": "",
+      "output": "The boiling point of mercury is 356.7 degrees Celsius.",
+      "before": "The boiling point of mercury is about 1.5 degrees Celsius.\n\n### Response:\n\nThe boiling point of mercury is about 1.5 degrees Celsius.\n\n### Response:\n\nThe boiling point of mercury is about 1.5 degrees Celsius.\n\n### Response:",
+      "after": "The boiling point of mercury is -122 degrees Celsius."
+    },
+    {
+      "instruction": "Convert the following verb to its infinitive form",
+      "input": "went",
+      "output": "The infinitive form of 'went' is 'to go'.",
+      "before": "go\n\n### Result:\n\ngo\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+      "after": "went to the river."
+    },
+    {
+      "instruction": "Change the following sentence to past continuous tense.",
+      "input": "They finish the game.",
+      "output": "They were finishing the game.",
+      "before": "They finish the game.\n\n### Response:\n\nThey finish the game.\n\n### Response:\n\nThey finish the game.\n\n### Response:\n\nThey finish the game.\n\n### Response:\n\nThey finish the game.\n\n### Response:",
+      "after": "They finished the game."
+    },
+    {
+      "instruction": "Name the composer of the Brandenburg Concertos.",
+      "input": "",
+      "output": "The composer of the Brandenburg Concertos is Johann Sebastian Bach.",
+      "before": "Name the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concert",
+      "after": "The composer of the Brandenburg Concertos is Wolfgang Schiller."
+    },
+    {
+      "instruction": "Rewrite the sentence using a metaphor.",
+      "input": "The book is very interesting.",
+      "output": "The book is a page-turner.",
+      "before": "The book is very interesting.\n\n### Response:\n\nThe book is very interesting.\n\n### Response:\n\nThe book is very interesting.\n\n### Response:\n\nThe book is very interesting.\n\n### Response:\n\nThe book is very interesting.",
+      "after": "The book is very interesting."
+    },
+    {
+      "instruction": "What is the boiling point of nitrogen in Celsius?",
+      "input": "",
+      "output": "The boiling point of nitrogen is -196 degrees Celsius.",
+      "before": "The boiling point of nitrogen in Celsius is about 1.5 degrees Celsius.\n\n### Response:\n\nThe boiling point of nitrogen in Celsius is about 1.5 degrees Celsius.\n\n### Response:\n\nThe boiling point of nitrogen in Celsius is about 1.5 degrees Celsius.",
+      "after": "The boiling point of nitrogen is -31 degrees Celsius."
+    },
+    {
+      "instruction": "What is an antonym of 'sharp'?",
+      "input": "",
+      "output": "An antonym of 'sharp' is 'dull'.",
+      "before": "What is an antonym of 'sharp'?\n\n### Response:\n\nWhat is an antonym of 'sharp'?\n\n### Response:\n\nWhat is an antonym of 'sharp'?\n\n### Response:\n\nWhat is an antonym of '",
+      "after": "An antonym of 'sharp' is 'sharpness'."
+    },
+    {
+      "instruction": "Calculate the perimeter of a triangle with sides measuring 3, 4, and 5 cm.",
+      "input": "",
+      "output": "The perimeter of the triangle is 12 cm.",
+      "before": "Write a response that correctly completes the request.\n\n### Response:\n\nWrite a response that correctly completes the request.\n\n### Response:\n\nWrite a response that correctly completes the request.\n\n### Response:\n\nWrite a response that correctly completes the request.",
+      "after": "The perimeter of the triangle is approximately 3.5 cm."
+    },
+    {
+      "instruction": "Name the literary device used in 'Time is a thief.'",
+      "input": "",
+      "output": "The literary device used is metaphor.",
+      "before": "Name the literary device used in 'Time is a thief.'\n\n### Response:\n\nName the literary device used in 'Time is a thief.'\n\n### Response:\n\nName the literary device used in 'Time is a thief.'\n\n### Response:\n\nName the",
+      "after": "The literary device used in 'Time is a thief' is a clock."
+    },
+    {
+      "instruction": "Calculate the perimeter of a rectangle with a length of 5 meters and a width of 3 meters.",
+      "input": "",
+      "output": "The perimeter of the rectangle is 16 meters.",
+      "before": "Write a response that is valid for the perimeter of the rectangle.\n\n### Response:\n\nWrite a response that is valid for the perimeter of the rectangle.\n\n### Response:\n\nWrite a response that is valid for the perimeter of the rectangle.\n\n### Response:",
+      "after": "The perimeter of the rectangle is approximately 1.5 meters."
+    },
+    {
+      "instruction": "Convert this sentence to passive voice",
+      "input": "The chef cooked a delicious meal.",
+      "output": "A delicious meal was cooked by the chef.",
+      "before": "The chef cooked a delicious meal.\n\n### Response:\n\nThe chef cooked a delicious meal.\n\n### Response:\n\nThe chef cooked a delicious meal.\n\n### Response:\n\nThe chef cooked a delicious meal.\n\n### Response:\n\nThe chef cooked",
+      "after": "The chef cooked a delicious meal."
+    },
+    {
+      "instruction": "What is the derivative of the function f(x) = 3x^2?",
+      "input": "",
+      "output": "The derivative of the function f(x) = 3x^2 is f'(x) = 6x.",
+      "before": "What is the derivative of the function f(x) = 3x^2?\n\n### Response:\n\nWhat is the derivative of the function f(x) = 3x^2?\n\n### Response:\n\nWhat is the derivative of the function f(x)",
+      "after": "The derivative of the function f(x) = 3x^2 is 3."
+    },
+    {
+      "instruction": "Generate a sentence using the word 'illuminate'.",
+      "input": "",
+      "output": "The lamp helped to illuminate the dark room.",
+      "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response",
+      "after": "The city of New York is a city of genius."
+    },
+    {
+      "instruction": "What is an antonym of 'transparent'?",
+      "input": "",
+      "output": "An antonym of 'transparent' is 'opaque'.",
+      "before": "Transparent is a term used to describe a process that is transparent to the user. It is used to describe a process that is not transparent to the user.\n\n### Response:\n\nTransparent is a term used to describe a process that is transparent to the user. It is used",
+      "after": "An antonym of 'transparent' is 'transparent'."
+    },
+    {
+      "instruction": "Define the term 'allusion'.",
+      "input": "",
+      "output": "An allusion is a brief and indirect reference to a person, place, thing, or idea of historical, cultural, literary, or political significance.",
+      "before": "Define the term 'allusion'.\n\n### Response:\n\nDefine the term 'allusion'.\n\n### Response:\n\nDefine the term 'allusion'.\n\n### Response:\n\nDefine the term 'allusion'.\n\n### Response:",
+      "after": "Allusion to the term 'allusion' is a common term used to describe the process of translating a text into English."
+    },
+    {
+      "instruction": "Name three types of clouds.",
+      "input": "",
+      "output": "Three types of clouds are cumulus, stratus, and cirrus.",
+      "before": "Name three types of clouds.\n\n### Response:\n\nName three types of clouds.\n\n### Response:\n\nName three types of clouds.\n\n### Response:\n\nName three types of clouds.\n\n### Response:\n\nName three types of clouds.",
+      "after": "Cloud 1: Cloud 2: Cloud 3: Cloud 4: Cloud 5: Cloud 6: Cloud 7: Cloud 8: Cloud 9: Cloud 10: Cloud"
+    },
+    {
+      "instruction": "What is a synonym of 'luminous'?",
+      "input": "",
+      "output": "A synonym for 'luminous' is 'bright'.",
+      "before": "What is a synonym of 'luminous'?\n\n### Response:\n\nWhat is a synonym of 'luminous'?\n\n### Response:\n\nWhat is a synonym of 'luminous'?\n\n### Response:\n\nWhat is a synonym",
+      "after": "A synonym for 'luminous' is 'bright'."
+    },
+    {
+      "instruction": "Find the temperature of boiling water under normal atmospheric pressure.",
+      "input": "",
+      "output": "Under normal atmospheric pressure, the temperature of boiling water is 100 degrees Celsius (212 degrees Fahrenheit).",
+      "before": "Write a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.",
+      "after": "The temperature of boiling water is approximately 1,200 degrees Celsius."
+    },
+    {
+      "instruction": "Classify each sentence as either declarative, interrogative, imperative, or exclamatory.",
+      "input": "Please open the door.",
+      "output": "The classification of the sentence 'Please open the door.' is imperative.",
+      "before": "Please open the door.\n\n### Response:\n\nPlease open the door.\n\n### Response:\n\nPlease open the door.\n\n### Response:\n\nPlease open the door.\n\n### Response:\n\nPlease open the door.\n\n### Response:",
+      "after": "Open the door."
+    },
+    {
+      "instruction": "Convert the following statement into a question.",
+      "input": "You were at the concert last night.",
+      "output": "Were you at the concert last night?",
+      "before": "You were at the concert last night.\n\n### Response:\n\nYou were at the concert last night.\n\n### Response:\n\nYou were at the concert last night.\n\n### Response:\n\nYou were at the concert last night.\n\n### Response:",
+      "after": "Did you see the concert last night?"
+    },
+    {
+      "instruction": "What is the past tense of 'draw'?",
+      "input": "",
+      "output": "The past tense of 'draw' is 'drew.'",
+      "before": "What is the past tense of 'draw'?\n\n### Response:\n\nWhat is the past tense of 'draw'?\n\n### Response:\n\nWhat is the past tense of 'draw'?\n\n### Response:\n\nWhat is the past tense of 'draw'?",
+      "after": "The past tense of 'draw' is 'draw' (see 'past')."
+    },
+    {
+      "instruction": "Create an alliteration with the word 'moon'.",
+      "input": "",
+      "output": "The magnificent moon moved majestically across the midnight sky.",
+      "before": "Write a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the",
+      "after": "The moon is a bright star."
+    },
+    {
+      "instruction": "Determine whether the given two words are synonyms or antonyms.",
+      "input": "Start - Stop",
+      "output": "Start and Stop are antonyms.",
+      "before": "Start - Stop\n\n### Response:\n\nStart - Stop\n\n### Response:\n\nStart - Stop\n\n### Response:\n\nStart - Stop\n\n### Response:\n\nStart - Stop\n\n### Response:\n\nStart - Stop\n\n### Response:",
+      "after": "Start - Stop"
+    },
+    {
+      "instruction": "Define the term 'democracy'.",
+      "input": "",
+      "output": "Democracy is a system of government where the citizens exercise power by voting. It typically features fair and free elections, protection of human rights, and the rule of law.",
+      "before": "Write a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the",
+      "after": "The term 'democracy' is used to describe the democratic process of government."
+    },
+    {
+      "instruction": "What is the formula for kinetic energy?",
+      "input": "",
+      "output": "The formula for kinetic energy is KE = 1/2 mv², where m is mass and v is velocity.",
+      "before": "The kinetic energy of a given object is the kinetic energy of the object.\n\n### Response:\n\nThe kinetic energy of a given object is the kinetic energy of the object.\n\n### Response:\n\nThe kinetic energy of a given object is the kinetic energy of the object.",
+      "after": "The formula for kinetic energy is kinetic_energy_i."
+    },
+    {
+      "instruction": "Generate a sentence using the word 'generous'.",
+      "input": "",
+      "output": "He is very generous and always helps those in need.",
+      "before": "Generate a sentence using the word 'generous'.\n\n### Response:\n\nGenerate a sentence using the word 'generous'.\n\n### Response:\n\nGenerate a sentence using the word 'generous'.\n\n### Response:\n\nGenerate a sentence using",
+      "after": "He gave his life for his children."
+    },
+    {
+      "instruction": "Translate the sentence to French: 'How old are you?'",
+      "input": "",
+      "output": "Quel âge avez-vous?",
+      "before": "Translate the sentence to English: 'How old are you?'\n\n### Response:\n\nTranslate the sentence to Spanish: 'How old are you?'\n\n### Response:\n\nTranslate the sentence to Portuguese: 'How old are you?'\n\n### Response:",
+      "after": "The French translation of 'How old are you?' is 'Le monde?'"
+    },
+    {
+      "instruction": "Provide a synonym for 'clever.'",
+      "input": "",
+      "output": "A synonym for 'clever' is 'smart.'",
+      "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response",
+      "after": "A synonym for 'clever' is 'cautious.'"
+    },
+    {
+      "instruction": "Generate a question with the keyword 'virus'",
+      "input": "",
+      "output": "How does a virus infect a cell?",
+      "before": "Generate a question with the keyword 'virus'\n\n### Response:\n\nGenerate a question with the keyword 'virus'\n\n### Response:\n\nGenerate a question with the keyword 'virus'\n\n### Response:\n\nGenerate a question with",
+      "after": "The virus that causes the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms of the symptoms"
+    },
+    {
+      "instruction": "Rewrite the following sentence so that it is in active voice.",
+      "input": "The cake was baked by Sarah.",
+      "output": "Sarah baked the cake.",
+      "before": "The cake was baked by Sarah.\n\n### Error:\n\nThe cake was baked by Sarah.\n\n### Error:\n\nThe cake was baked by Sarah.\n\n### Error:\n\nThe cake was baked by Sarah.\n\n### Error:\n\nThe cake was",
+      "after": "The cake was baked by Sarah."
+    },
+    {
+      "instruction": "What is the periodic symbol for chlorine?",
+      "input": "",
+      "output": "The periodic symbol for chlorine is Cl.",
+      "before": "The periodic symbol is a symbol that represents the number of times a given chemical is used. The number of times a given chemical is used is the number of times the chemical is used.\n\n### Response:\n\nThe periodic symbol is a symbol that represents the number of times a given chemical",
+      "after": "The periodic symbol for chlorine is C."
+    },
+    {
+      "instruction": "Pick out the verb from the following list.",
+      "input": "tree, sing, blue",
+      "output": "The correct verb from the list is 'sing.'",
+      "before": "tree, sing, blue\n\n### Output:\n\ntree, sing, blue\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+      "after": "The verb from the list is 'tree'."
+    },
+    {
+      "instruction": "Name a mammal that lays eggs.",
+      "input": "",
+      "output": "A mammal that lays eggs is the platypus.",
+      "before": "Name a mammal that lays eggs.\n\n### Response:\n\nName a mammal that lays eggs.\n\n### Response:\n\nName a mammal that lays eggs.\n\n### Response:\n\nName a mammal that lays eggs.\n\n### Response:\n\nName a mammal",
+      "after": "A mammal that lays eggs is a mouse."
+    },
+    {
+      "instruction": "What is the molecular formula for water?",
+      "input": "",
+      "output": "The molecular formula for water is H2O.",
+      "before": "The molecular formula for water is:\n\nWater is a chemical compound that is produced by the action of water molecules.\n\nWater molecules are the most abundant molecules in the universe.\n\nWater molecules are the most abundant molecules in the universe.\n\nWater molecules are the most abundant molecules",
+      "after": "The molecular formula for water is H2O."
+    },
+    {
+      "instruction": "Translate 'How much does this cost?' into German.",
+      "input": "",
+      "output": "The German translation of 'How much does this cost?' is 'Wie viel kostet das?'.",
+      "before": "Translate 'How much does this cost?' into German.\n\n### Response:\n\nTranslate 'How much does this cost?' into German.\n\n### Response:\n\nTranslate 'How much does this cost?' into German.\n\n### Response:\n\nTranslate",
+      "after": "The German translation of 'How much does this cost?' is 'How much does this cost?' über die Welt des Bezels."
+    },
+    {
+      "instruction": "Rewrite the following sentence using passive voice.",
+      "input": "The chef prepared a delicious meal.",
+      "output": "A delicious meal was prepared by the chef.",
+      "before": "The chef prepared a delicious meal.\n\n### Response:\n\nThe chef prepared a delicious meal.\n\n### Response:\n\nThe chef prepared a delicious meal.\n\n### Response:\n\nThe chef prepared a delicious meal.\n\n### Response:\n\nThe chef prepared",
+      "after": "The meal was prepared by the chef."
+    },
+    {
+      "instruction": "Edit the text for grammar and punctuation.",
+      "input": "today was amazing I went hiking and saw a bear",
+      "output": "\"Today was amazing. I went hiking and saw a bear.\"",
+      "before": "I was so excited I went to the zoo and saw a bear\n\n### Response:\n\nI was so excited I went to the zoo and saw a bear\n\n### Response:\n\nI was so excited I went to the zoo and saw a bear\n\n### Response:",
+      "after": "Today was amazing."
+    },
+    {
+      "instruction": "What are the first 5 multiples of 4?",
+      "input": "",
+      "output": "4, 8, 12, 16, 20.",
+      "before": "What is the first 5 multiples of 4?\n\n### Response:\n\nWhat is the first 5 multiples of 4?\n\n### Response:\n\nWhat is the first 5 multiples of 4?\n\n### Response:\n\nWhat is the first 5 multiples of",
+      "after": "The first five are 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,"
+    },
+    {
+      "instruction": "What is an antonym of 'expand'?",
+      "input": "",
+      "output": "An antonym of 'expand' is 'contract'.",
+      "before": "What is an antonym of 'expand'?\n\n### Response:\n\nWhat is an antonym of 'expand'?\n\n### Response:\n\nWhat is an antonym of 'expand'?\n\n### Response:\n\nWhat is an anton",
+      "after": "An antonym of 'expand' is 'expand.'"
+    },
+    {
+      "instruction": "What is a synonym of 'optimistic'?",
+      "input": "",
+      "output": "A synonym for 'optimistic' is 'hopeful'.",
+      "before": "What is a synonym of 'optimistic'?\n\n### Response:\n\nWhat is a synonym of 'optimistic'?\n\n### Response:\n\nWhat is a synonym of 'optimistic'?\n\n### Response:\n\nWhat is a synonym of 'optim",
+      "after": "A synonym for 'optimistic' is 'optimistic'."
+    },
+    {
+      "instruction": "Evaluate the following phrase by transforming it into the spelling given.",
+      "input": "freind --> friend",
+      "output": "The spelling of the given phrase \"freind\" is incorrect, the correct spelling is \"friend\".",
+      "before": "freind --> friend\n\n### Error:\n\nfreind --> friend\n\n### Error:\n\nfreind --> friend\n\n### Error:\n\nfreind --> friend\n\n### Error:\n\nfreind --> friend\n\n### Error:\n\nfreind --> friend",
+      "after": "The spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by the spelling given by"
+    },
+    {
+      "instruction": "Correct the misuse of 'your' in the sentence.",
+      "input": "Your going to love this place.",
+      "output": "The corrected sentence should be: 'You're going to love this place.'",
+      "before": "Your going to love this place.\n\n### Output:\n\nYour going to love this place.\n\n### Error:\n\nYour going to love this place.\n\n### Error:\n\nYour going to love this place.\n\n### Error:\n\nYour going to",
+      "after": "Your going to love this place is going to love this place."
+    },
+    {
+      "instruction": "What is the capital of Australia?",
+      "input": "",
+      "output": "The capital of Australia is Canberra.",
+      "before": "The capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of",
+      "after": "The capital of Australia is Canberra."
+    },
+    {
+      "instruction": "What are the first 10 odd numbers?",
+      "input": "",
+      "output": "1, 3, 5, 7, 9, 11, 13, 15, 17, 19.",
+      "before": "The first 10 odd numbers are the number of bytes in the file.\n\n### Response:\n\nThe first 10 odd numbers are the number of bytes in the file.\n\n### Response:\n\nThe first 10 odd numbers are the number of bytes in the file.\n\n###",
+      "after": "The first 10 odd numbers are 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,"
+    },
+    {
+      "instruction": "Generate a sentence using the word 'enthusiastic'.",
+      "input": "",
+      "output": "She is enthusiastic about learning new things.",
+      "before": "Generate a sentence using the word 'enthusiastic'.\n\n### Response:\n\nGenerate a sentence using the word 'enthusiastic'.\n\n### Response:\n\nGenerate a sentence using the word 'enthusiastic'.\n\n### Response:",
+      "after": "He was enthusiastic about his work."
+    },
+    {
+      "instruction": "What is the capital of Spain?",
+      "input": "",
+      "output": "The capital of Spain is Madrid.",
+      "before": "The capital of Spain is the capital of Spain.\n\n### Response:\n\nThe capital of Spain is the capital of Spain.\n\n### Response:\n\nThe capital of Spain is the capital of Spain.\n\n### Response:\n\nThe capital of Spain is the capital of",
+      "after": "The capital of Spain is Madrid."
+    },
+    {
+      "instruction": "Rewrite the following sentence to replace any clichés.",
+      "input": "He was as cool as a cucumber.",
+      "output": "He remained very calm.",
+      "before": "He was as cool as a cucumber.\n\n### Response:\n\nHe was as cool as a cucumber.\n\n### Response:\n\nHe was as cool as a cucumber.\n\n### Response:\n\nHe was as cool as a cucumber.",
+      "after": "He was as cool as a cucumber."
+    },
+    {
+      "instruction": "Generate a sentence that uses the word ‘mystic’.",
+      "input": "",
+      "output": "The ancient ruins had a mystic quality that captivated all who visited.",
+      "before": "Write a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the",
+      "after": "Mysticism is a term used to describe the belief that the world is a hologram."
+    },
+    {
+      "instruction": "Rewrite the following phrase as a question.",
+      "input": "We must finish the project by tomorrow.",
+      "output": "Must we finish the project by tomorrow?",
+      "before": "We must finish the project by tomorrow.\n\n### Response:\n\nWe must finish the project by tomorrow.\n\n### Response:\n\nWe must finish the project by tomorrow.\n\n### Response:\n\nWe must finish the project by tomorrow.\n\n### Response:",
+      "after": "We must finish the project by tomorrow."
+    },
+    {
+      "instruction": "Rewrite the sentence using a simile.",
+      "input": "The dog is very loyal.",
+      "output": "The dog is as loyal as a soldier.",
+      "before": "The dog is very loyal.\n\n### Response:\n\nThe dog is very loyal.\n\n### Response:\n\nThe dog is very loyal.\n\n### Response:\n\nThe dog is very loyal.\n\n### Response:\n\nThe dog is very loyal.",
+      "after": "The dog is very loyal."
+    },
+    {
+      "instruction": "Rewrite the sentence using a metaphor.",
+      "input": "The book is very boring.",
+      "output": "The book is a cure for insomnia.",
+      "before": "The book is very boring.\n\n### Response:\n\nThe book is very boring.\n\n### Response:\n\nThe book is very boring.\n\n### Response:\n\nThe book is very boring.\n\n### Response:\n\nThe book is very boring.",
+      "after": "The book is very boring."
+    },
+    {
+      "instruction": "What is the chemical symbol for zinc?",
+      "input": "",
+      "output": "Zn.",
+      "before": "Zinc is a chemical compound that is found in the body of plants. It is a chemical compound that is found in the body of animals. It is a chemical compound that is found in the body of plants. It is a chemical compound that is found in the body of animals. It is",
+      "after": "Zinc is a compound of zinc and copper."
+    },
+    {
+      "instruction": "What is the atomic mass of carbon?",
+      "input": "",
+      "output": "The atomic mass of carbon is approximately 12.01 atomic mass units.",
+      "before": "The atomic mass of carbon is the mass of a substance.\n\n### Response:\n\nThe atomic mass of carbon is the mass of a substance.\n\n### Response:\n\nThe atomic mass of carbon is the mass of a substance.\n\n### Response:\n\nThe atomic",
+      "after": "The atomic mass of carbon is 0.923814 g."
+    },
+    {
+      "instruction": "What is the contraction for \"will not\"?",
+      "input": "",
+      "output": "The contraction for \"will not\" is \"won't\".",
+      "before": "What is the contraction for \"will not\"?\n\n### Response:\n\nWhat is the contraction for \"will not\"?\n\n### Response:\n\nWhat is the contraction for \"will not\"?\n\n### Response:\n\nWhat is the contraction for \"will not\"?",
+      "after": "The contraction for \"will not\" is \"will not.\""
+    },
+    {
+      "instruction": "What is a synonym for 'begin'?",
+      "input": "",
+      "output": "A synonym for 'begin' is 'commence'.",
+      "before": "What is a synonym for 'end'?\n\n### Response:\n\nWhat is a synonym for 'start'?\n\n### Response:\n\nWhat is a synonym for 'end'?\n\n### Response:\n\nWhat is a synonym for 'start'?",
+      "after": "A synonym for 'begin' is 'end'."
+    },
+    {
+      "instruction": "Define the term 'osmosis'.",
+      "input": "",
+      "output": "Osmosis is the process of movement of water molecules through a semipermeable membrane from a region of low solute concentration to a region of high solute concentration.",
+      "before": "Write a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the",
+      "after": "osmosis is a condition in which the body's immune system is unable to fight off infections."
+    },
+    {
+      "instruction": "Identify the tone used in the poem 'The Road Not Taken' by Robert Frost.",
+      "input": "",
+      "output": "The tone of 'The Road Not Taken' is reflective and contemplative, as the speaker considers the choices made in life and their long-term impacts.",
+      "before": "Write a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.",
+      "after": "The tone used in 'The Road Not Taken' is 'Hang on a moment.'"
+    },
+    {
+      "instruction": "What is the opposite of 'early'?",
+      "input": "",
+      "output": "The opposite of 'early' is 'late'.",
+      "before": "What is the opposite of 'early'?\n\n### Response:\n\nWhat is the opposite of 'early'?\n\n### Response:\n\nWhat is the opposite of 'early'?\n\n### Response:\n\nWhat is the opposite of 'early'?\n\n### Response:",
+      "after": "The opposite of 'early' is 'early'."
+    },
+    {
+      "instruction": "Rewrite the sentence in future perfect tense.",
+      "input": "They will complete the project.",
+      "output": "They will have completed the project.",
+      "before": "They will complete the project.\n\n### Output:\n\nThey will complete the project.\n\n### Error:\n\nThey will not complete the project.\n\n### Error:\n\nThey will not complete the project.\n\n### Error:\n\nThey will not complete the",
+      "after": "They will complete the project."
+    },
+    {
+      "instruction": "Convert the following verb to its gerund form: 'eat'",
+      "input": "",
+      "output": "The gerund form of 'eat' is 'eating'.",
+      "before": "Convert the following verb to its gerund form: 'eat'\n\n### Response:\n\nConvert the following verb to its gerund form: 'eat'\n\n### Response:\n\nConvert the following verb to its gerund form: 'eat'\n\n###",
+      "after": "The gerund form of 'eat' is 'eaten'."
+    },
+    {
+      "instruction": "What is the formula for calculating the volume of a cylinder?",
+      "input": "",
+      "output": "The formula for calculating the volume of a cylinder is πr²h, where r is the radius and h is the height.",
+      "before": "The formula for calculating the volume of a cylinder is:\n\nThe formula for calculating the volume of a cylinder is:\n\nThe formula for calculating the volume of a cylinder is:\n\nThe formula for calculating the volume of a cylinder is:\n\nThe formula for calculating the volume of",
+      "after": "The formula for calculating the volume of a cylinder is volume = volume * volume * volume * volume * volume."
+    },
+    {
+      "instruction": "Summarize the plot of Shakespeare's play 'Macbeth'.",
+      "input": "",
+      "output": "Macbeth, a Scottish general, is led to wicked thoughts by the prophecies of three witches, leading him to murder the king and take the throne. His lust for power causes a descent into madness and destruction.",
+      "before": "The response is a list of characters.\n\n### Response:\n\nThe response is a list of characters.\n\n### Response:\n\nThe response is a list of characters.\n\n### Response:\n\nThe response is a list of characters.\n\n### Response:",
+      "after": "The plot of Shakespeare's play 'Macbeth' is a tale of two brothers, Macbeth and Macbeth, who are both descended from the same mother. Macbeth is descended from the mother of Macbeth, and Macbeth is descended from Macbeth."
+    },
+    {
+      "instruction": "Fill in the blank to complete the sentence.",
+      "input": "The most popular vegetable in the world is the ___",
+      "output": "The most popular vegetable in the world is the potato.",
+      "before": "The most popular vegetable in the world is the ___\n\n### Response:\n\nThe most popular vegetable in the world is the ___\n\n### Response:\n\nThe most popular vegetable in the world is the ___\n\n### Response:\n\nThe most popular vegetable in the world is",
+      "after": "The most popular vegetable in the world is the ___."
+    },
+    {
+      "instruction": "Determine the state of matter for helium at room temperature.",
+      "input": "",
+      "output": "Helium is in a gaseous state at room temperature.",
+      "before": "Write a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.\n\n### Response:\n\nWrite a response that appropriately completes the request.",
+      "after": "The state of matter for helium at room temperature is 0.5 degrees Celsius."
+    },
+    {
+      "instruction": "Change the following sentence to present perfect tense.",
+      "input": "They finish the game.",
+      "output": "They have finished the game.",
+      "before": "They finish the game.\n\n### Error:\n\nThey finish the game.\n\n### Error:\n\nThey finish the game.\n\n### Error:\n\nThey finish the game.\n\n### Error:\n\nThey finish the game.\n\n### Error:",
+      "after": "They finished the game."
+    },
+    {
+      "instruction": "Classify the following items: laptop, sunflower, tiger.",
+      "input": "",
+      "output": "Animals: Tiger\nPlants: Sunflower\nElectronics: Laptop",
+      "before": "The following items are required:\n\nThe following items are required:\n\nThe following items are required:\n\nThe following items are required:\n\nThe following items are required:\n\nThe following items are required:\n\nThe following items are required:\n\nThe following items",
+      "after": "The items listed below are classified as 'laptop' and 'sunflower'."
+    },
+    {
+      "instruction": "Convert the following verb to its past participle form: 'speak'",
+      "input": "speak",
+      "output": "The past participle form of 'speak' is 'spoken.'",
+      "before": "speak\n\n### Output:\n\nspeak\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###\n\n###",
+      "after": "The past participle form of 'speak' is 'speak'."
+    },
+    {
+      "instruction": "Generate a sentence that follows the pattern: 'Under no circumstances should you _____'",
+      "input": "",
+      "output": "Under no circumstances should you open the door.",
+      "before": "Write a response that follows the pattern: 'Under no circumstances should you _____'\n\n### Response:\n\nWrite a response that follows the pattern: 'Under no circumstances should you _____'\n\n### Response:\n\nWrite a response that follows the pattern: 'Under no",
+      "after": "Under no circumstances should you _____'"
+    },
+    {
+      "instruction": "Convert the sentence into a question by adding a question tag.",
+      "input": "You will help me",
+      "output": "You will help me, won't you?",
+      "before": "You will help me\n\n### Response:\n\nYou will help me\n\n### Response:\n\nYou will help me\n\n### Response:\n\nYou will help me\n\n### Response:\n\nYou will help me\n\n### Response:\n\nYou will help me",
+      "after": "You will help me."
+    },
+    {
+      "instruction": "Convert 400 meters to kilometers.",
+      "input": "",
+      "output": "400 meters is 0.4 kilometers.",
+      "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response",
+      "after": "400 meters is approximately 1,200 kilometers."
+    },
+    {
+      "instruction": "Classify the following animal as carnivore, herbivore, or omnivore.",
+      "input": "Bear",
+      "output": "Omnivore",
+      "before": "#!/usr/bin/env python import os import sys import time import sys.argv import sys.argv.sys.argv.sys.argv.sys.argv.sys.argv.sys.argv.sys.argv.sys.argv",
+      "after": "The following animal is carnivore:\nAsteroid bear\nAsteroid bear\nAsteroid bear"
+    },
+    {
+      "instruction": "Translate 'What is your name?' into French.",
+      "input": "",
+      "output": "The French translation of 'What is your name?' is 'Comment vous appelez-vous?'.",
+      "before": "{ \"name\": \"John\", \"email\": \"john@example.com\", \"message\": \"Hello, I'm John Doe\". }\n\n### Response:\n\n{ \"name\": \"John Doe\", \"email\": \"john@example.com\", \"message\": \"Hello",
+      "after": "The French translation of 'What is your name?' is 'Les révolutionaires de l'égénération' (The French translation of 'What is your name?' is 'Les révolutionaires de l'égénération' (The French translation of 'What"
+    },
+    {
+      "instruction": "Describe the process of active transport in cells.",
+      "input": "",
+      "output": "Active transport is the movement of molecules across a cell membrane from a region of lower concentration to a region of higher concentration, using energy in the form of ATP. This process is crucial for maintaining cellular homeostasis.",
+      "before": "Write a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the",
+      "after": "The process of active transport is called cell division. Cells divide into different cell types, which are called \"cells.\" Each cell type has its own unique characteristics and functions."
+    },
+    {
+      "instruction": "Name the process by which plants make their food.",
+      "input": "",
+      "output": "The process by which plants make their food is called photosynthesis.",
+      "before": "Name the process by which plants make their food.\n\n### Response:\n\nName the process by which plants make their food.\n\n### Response:\n\nName the process by which plants make their food.\n\n### Response:\n\nName the process by which plants make their",
+      "after": "The process by which plants make their food is called plant growth. Plants grow by growing roots, growing branches, and growing branches. Plants grow by growing leaves, roots, and branches."
+    },
+    {
+      "instruction": "Find a rhyming word for the word 'house.'",
+      "input": "",
+      "output": "A rhyming word for the word 'house' is 'mouse.'",
+      "before": "Find a rhyming word for the word 'house.'\n\n### Response:\n\nFind a rhyming word for the word 'house.'\n\n### Response:\n\nFind a rhyming word for the word 'house.'\n\n### Response:\n\nFind a rhyming word",
+      "after": "The word 'house' is used in the English language to describe a place where people live."
+    },
+    {
+      "instruction": "Translate 'We go to school together' into Spanish.",
+      "input": "",
+      "output": "Vamos juntos a la escuela.",
+      "before": "Translate 'We go to school together' into Spanish.\n\n### Response:\n\nTranslate 'We go to school together' into Spanish.\n\n### Response:\n\nTranslate 'We go to school together' into Spanish.\n\n### Response:\n\nTranslate",
+      "after": "The Spanish translation of 'We go to school together' is 'We go to school together.'"
+    },
+    {
+      "instruction": "What is the capital of Mexico?",
+      "input": "",
+      "output": "The capital of Mexico is Mexico City.",
+      "before": "The capital of Mexico is the capital of Mexico.\n\n### Response:\n\nThe capital of Mexico is the capital of Mexico.\n\n### Response:\n\nThe capital of Mexico is the capital of Mexico.\n\n### Response:\n\nThe capital of Mexico is the capital of",
+      "after": "The capital of Mexico is Ciudad Juárez."
+    },
+    {
+      "instruction": "What is the opposite of 'young'?",
+      "input": "",
+      "output": "The opposite of 'young' is 'old'.",
+      "before": "What is the opposite of 'young'?\n\n### Response:\n\nWhat is the opposite of 'young'?\n\n### Response:\n\nWhat is the opposite of 'young'?\n\n### Response:\n\nWhat is the opposite of 'young'?\n\n### Response:",
+      "after": "The opposite of 'young' is 'younger'."
+    },
+    {
+      "instruction": "What is the contraction for 'it is'?",
+      "input": "",
+      "output": "The contraction for 'it is' is 'it's.'",
+      "before": "What is the contraction for 'it is'?\n\n### Response:\n\nWhat is the contraction for 'it is'?\n\n### Response:\n\nWhat is the contraction for 'it is'?\n\n### Response:\n\nWhat is the contraction for 'it is'?",
+      "after": "The contraction for 'it is' is 'it is'."
+    },
+    {
+      "instruction": "Define the term 'personification'.",
+      "input": "",
+      "output": "Personification is a figure of speech where human qualities are given to animals, objects, or ideas.",
+      "before": "Define the term 'personification'.\n\n### Response:\n\nDefine the term 'personification'.\n\n### Response:\n\nDefine the term 'personification'.\n\n### Response:\n\nDefine the term 'personification'.\n\n### Response:",
+      "after": "The term 'personification' is used to describe a person who is a personification of a group of people."
+    },
+    {
+      "instruction": "What type of cloud is typically associated with thunderstorms?",
+      "input": "",
+      "output": "The type of cloud typically associated with thunderstorms is cumulonimbus.",
+      "before": "Thunderstorms are a type of thunderstorm that occurs when the cloud is thick enough to cover the entire surface of the earth. The cloud is usually composed of a thick layer of clouds, or a thin layer of clouds.\n\n### Response:\n\nThunderstorms are a type of thunderstorm",
+      "after": "The type of cloud associated with thunderstorms is a cloud of dust."
+    },
+    {
+      "instruction": "What type of cloud indicates fair weather?",
+      "input": "",
+      "output": "Cumulus clouds often indicate fair weather.",
+      "before": "The response is a simple message that indicates fair weather.\n\n### Response:\n\nThe response is a simple message that indicates fair weather.\n\n### Response:\n\nThe response is a simple message that indicates fair weather.\n\n### Response:\n\nThe response is a simple",
+      "after": "The cloud indicates fair weather."
+    },
+    {
+      "instruction": "Explain the term 'ecosystem'.",
+      "input": "",
+      "output": "An ecosystem is a community of living organisms interacting with each other and their physical environment. It includes biotic (plants, animals, microbes) and abiotic (climate, soil, water) components.",
+      "before": "Write a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the task.\n\n### Response:\n\nWrite a response that is appropriate for the",
+      "after": "The system is a computer program that is used to perform various tasks."
+    },
+    {
+      "instruction": "Name an antonym for \"joy.\"",
+      "input": "",
+      "output": "An antonym for \"joy\" is \"sorrow.\"",
+      "before": "Name an antonym for \"joy.\"\n\n### Response:\n\nName an antonym for \"joy.\"\n\n### Response:\n\nName an antonym for \"joy.\"\n\n### Response:\n\nName an antonym for \"joy.\"",
+      "after": "An antonym for \"joy\" is \"joy.\""
+    },
+    {
+      "instruction": "Calculate the circumference of a circle with a diameter of 10 cm.",
+      "input": "",
+      "output": "The circumference of the circle is approximately 31.42 cm.",
+      "before": "Write a response that correctly completes the request.\n\n### Response:\n\nWrite a response that correctly completes the request.\n\n### Response:\n\nWrite a response that correctly completes the request.\n\n### Response:\n\nWrite a response that correctly completes the request.",
+      "after": "The circumference of the circle is 10 cm."
+    },
+    {
+      "instruction": "What type of bond is formed when electrons are shared between atoms?",
+      "input": "",
+      "output": "The type of bond formed when electrons are shared between atoms is a covalent bond.",
+      "before": "The bond formed by the electrons is called a bond.\n\n### Response:\n\nThe bond formed by the electrons is called a bond.\n\n### Response:\n\nThe bond formed by the electrons is called a bond.\n\n### Response:\n\nThe bond formed by the",
+      "after": "A bond formed when electrons are shared between atoms is called a bond of hydrogen."
+    },
+    {
+      "instruction": "Generate a question based on the following statement.",
+      "input": "Plants produce oxygen through the process of photosynthesis.",
+      "output": "How do plants produce oxygen?",
+      "before": "Plants produce oxygen through photosynthesis.\n\n### Response:\n\nPlants produce oxygen through photosynthesis.\n\n### Response:\n\nPlants produce oxygen through photosynthesis.\n\n### Response:\n\nPlants produce oxygen through photosynthesis.\n\n### Response:",
+      "after": "The oxygen in plants is produced by photosynthesis."
+    },
+    {
+      "instruction": "Generate a sentence using the word 'curious'.",
+      "input": "",
+      "output": "The cat was curious about the new toy.",
+      "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response",
+      "after": "The man was curious about the world around him."
+    },
+    {
+      "instruction": "List two antonyms for 'intelligent.'",
+      "input": "",
+      "output": "Two antonyms for 'intelligent' are 'stupid' and 'dumb.'",
+      "before": "int intelligent_task(int task) { int i = 0; int j = 0; int n = 0; int n = 0; int n = 0; int n = 0; int n = 0; int n = 0; int n = 0; int n = 0;",
+      "after": "An antonyms for 'intelligent' are 'intelligent' and 'intelligent.'"
+    },
+    {
+      "instruction": "What is an antonym for 'young'?",
+      "input": "",
+      "output": "An antonym for 'young' is 'old'.",
+      "before": "What is an antonym for 'young'?\n\n### Response:\n\nWhat is an antonym for 'young'?\n\n### Response:\n\nWhat is an antonym for 'young'?\n\n### Response:\n\nWhat is an antonym for '",
+      "after": "An antonym for 'young' is 'younger'."
+    },
+    {
+      "instruction": "Rewrite the sentence using a metaphor.",
+      "input": "Her smile is very bright.",
+      "output": "Her smile is a ray of sunshine.",
+      "before": "Her smile is very bright.\n\n### Response:\n\nHer smile is very bright.\n\n### Response:\n\nHer smile is very bright.\n\n### Response:\n\nHer smile is very bright.\n\n### Response:\n\nHer smile is very bright.",
+      "after": "Her smile is very bright."
+    },
+    {
+      "instruction": "Evaluate the following phrase by transforming it into the correct spelling given.",
+      "input": "recieve --> receive",
+      "output": "The spelling of the given phrase 'recieve' is incorrect, the correct spelling is 'receive.'",
+      "before": "recieve --> receive\n\n### Error:\n\nrecieve --> receive\n\n### Error:\n\nrecieve --> receive\n\n### Error:\n\nrecieve --> receive\n\n### Error:\n\nrecieve --> receive\n\n### Error:\n\nrecieve --> receive",
+      "after": "The correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by the correct spelling given by"
+    },
+    {
+      "instruction": "Combine the two ideas in the sentence.",
+      "input": "Learning a new language is useful. It can be challenging.",
+      "output": "Learning a new language is useful but can be challenging.",
+      "before": "The first step is to learn the language.\n\n### Output:\n\nThe second step is to learn the language.\n\n### Response:\n\nThe third step is to learn the language.\n\n### Response:\n\nThe fourth step is to learn the language.",
+      "after": "Learning a new language is useful. It can be a learning experience."
+    },
+    {
+      "instruction": "Translate 'Where are you from?' into French.",
+      "input": "",
+      "output": "The French translation of 'Where are you from?' is 'D'où viens-tu?'.",
+      "before": "{ \"language\": \"French\", \"response\": { \"language\": \"French\", \"response\": { \"language\": \"French\", \"response\": { \"language\": \"French\", \"response\": { \"language\": \"French\", \"response\": { \"language\": \"French\", \"response",
+      "after": "The French translation of 'Where are you from?' is 'Les débats dans le monde'."
+    },
+    {
+      "instruction": "Translate 'Can you help me?' into Spanish.",
+      "input": "",
+      "output": "¿Puedes ayudarme?",
+      "before": "{ \"language\": \"en\", \"response\": { \"language\": \"en\", \"response\": { \"language\": \"en\", \"response\": { \"language\": \"en\", \"response\": { \"language\": \"en\", \"response\": { \"language\": \"en\", \"response",
+      "after": "The Spanish translation of 'Can you help me?' is 'Cana en el mundo'."
+    },
+    {
+      "instruction": "Identify the onomatopoeia in the sentence.",
+      "input": "The bees buzzed as they flew past.",
+      "output": "The onomatopoeia in the sentence is 'buzzed'.",
+      "before": "The bees buzzed as they flew past.\n\n### Output:\n\nThe bees buzzed as they flew past.\n\n### Error:\n\nThe bees buzzed as they flew past.\n\n### Error:\n\nThe bees buzzed as they flew past.",
+      "after": "The onomatopoeia in the sentence is a misnomer."
+    },
+    {
+      "instruction": "Translate 'peace' into French.",
+      "input": "",
+      "output": "The French word for 'peace' is 'paix'.",
+      "before": "{ \"text\": \"Peace\", \"message\": \"Peace\", \"message_id\": \"1\", \"message_type\": \"text\", \"message_url\": \"http://www.youtube.com/watch?v=XqXQXQXQXQY\",",
+      "after": "The French translation of 'peace' is 'peaceful.'"
+    },
+    {
+      "instruction": "Convert 2000 millimeters to meters.",
+      "input": "",
+      "output": "2000 millimeters is equal to 2 meters.",
+      "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response that is correct.\n\n### Response:\n\nWrite a response",
+      "after": "2000 millimeters is approximately 1 meter."
+    },
+    {
+      "instruction": "Generate a random sequence of 12 digits.",
+      "input": "",
+      "output": "Here is a randomly generated sequence of 12 digits: 728493651280.",
+      "before": "Write a random sequence of 12 digits.\n\n### Response:\n\nWrite a random sequence of 12 digits.\n\n### Response:\n\nWrite a random sequence of 12 digits.\n\n### Response:\n\nWrite a random sequence of 12 digits.\n\n### Response:",
+      "after": "12 digits is the number of digits in the sequence."
+    },
+    {
+      "instruction": "What is the symbol for the chemical element iron?",
+      "input": "",
+      "output": "The symbol for the chemical element iron is Fe.",
+      "before": "Iron is a chemical element that is used to make a chemical compound. It is a chemical compound that is used to make a chemical compound. It is a chemical compound that is used to make a chemical compound. It is a chemical compound that is used to make a chemical compound. It is a",
+      "after": "The symbol for the chemical element iron is H."
+    },
+    {
+      "instruction": "What is an antonym of 'broad'?",
+      "input": "",
+      "output": "An antonym of 'broad' is 'narrow'.",
+      "before": "What is an antonym of 'broad'?\n\n### Response:\n\nWhat is an antonym of 'broad'?\n\n### Response:\n\nWhat is an antonym of 'broad'?\n\n### Response:\n\nWhat is an antonym of '",
+      "after": "An antonym of 'broad' is 'broad' 'broad' 'broad'."
+    }
+  ]
+}
