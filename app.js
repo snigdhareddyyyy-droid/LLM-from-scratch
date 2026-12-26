@@ -13,7 +13,7 @@ const MODES = {
   },
   spam: {
     label: "Message", go: "Check it", adapter: "spam",
-    examples: ["Congratulations! Claim your free $1000 prize now", "Are we still on for dinner tonight?", "Y0u h4ve w0n a fr33 pr1ze, c4ll n0w"],
+    examples: ["Congratulations! Claim your free $1000 prize now", "Are we still on for dinner tonight?", "WINNER!! Text CLAIM to 87121 to get your fr33 c45h pr1z3 today", "Y0u h4ve w0n a fr33 pr1ze, c4ll n0w"],
   },
 };
 
@@ -74,7 +74,7 @@ $("load").onclick = async () => {
 function updateButtons() {
   $("go").disabled = !ready || busy;
   $("go").textContent = MODES[mode].go;
-  $("stop").hidden = !busy || mode === "spam";
+  $("stop").hidden = !busy;
   if (!busy) $("status").textContent = ready ? "" : "Load the model first.";
 }
 
@@ -122,6 +122,36 @@ function addAnswer(title) {
   return body;
 }
 
+// Colours each word by how far removing it moved the verdict
+function drawEffects(box, words, effects) {
+  const most = Math.max(...effects.map(Math.abs), 1e-9);
+  box.className = "effects";
+  box.replaceChildren(...effects.flatMap((effect, i) => {
+    const mark = document.createElement("mark");
+    mark.textContent = words[i];
+    mark.className = effect > 0 ? "to-spam" : "to-fine";
+    mark.style.setProperty("--w", (Math.abs(effect) / most).toFixed(3));
+    mark.title = `${effect > 0 ? "Towards spam" : "Towards fine"}: ${Math.abs(effect).toFixed(1)}`;
+    return [mark, " "];
+  }));
+  const strongest = (sign) => {
+    const order = effects.map((_, i) => i).filter((i) => sign * effects[i] > 0.15 * most);
+    return order.sort((a, b) => sign * (effects[b] - effects[a])).slice(0, 3).map((i) => `“${words[i]}”`).join(", ") || "nothing much";
+  };
+  const note = document.createElement("div");
+  note.className = "hint";
+  for (const [name, sign] of [["to-spam", 1], ["to-fine", -1]]) {
+    const line = document.createElement("div"), key = document.createElement("mark");
+    key.className = name;
+    key.style.setProperty("--w", 1);
+    key.textContent = sign > 0 ? "Towards spam" : "Towards fine";
+    line.append(key, ` ${strongest(sign)}`);
+    note.append(line);
+  }
+  if (effects.length < words.length) note.append(`Stopped after ${effects.length} of ${words.length} words.`);
+  box.after(note);
+}
+
 // The prompt style that the instruction adapter was trained on
 const instructionPrompt = (text) =>
   "Below is an instruction that describes a task. Write a response that appropriately completes the request." +
@@ -148,6 +178,10 @@ $("form").onsubmit = async (event) => {
       const detail = document.createElement("p");
       detail.textContent = `Chance of spam: ${percent(spam)}`;
       body.after(detail);
+      const why = addAnswer("What drove it");
+      const { words, effects } = await ask("explain", { text }, ({ done, total }) =>
+        (why.textContent = `Trying it without each word: ${done} of ${total}`));
+      drawEffects(why, words, effects);
     } else {
       const prompt = mode === "instruct" ? instructionPrompt(text) : text;
       const { ids: promptIds } = await ask("tokens", { text: prompt });
