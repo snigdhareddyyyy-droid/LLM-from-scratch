@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look inside a language model</title>
+<meta name="description" content="A GPT model built from scratch, running in your browser. Generate text, give instructions, check messages for spam, and see what each layer is doing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Look inside a language model</h1>
+  <p>This is GPT-2's 124-million-weight model, rebuilt from scratch in PyTorch and finetuned for two tasks with LoRA. It runs entirely in your browser, so nothing you type leaves your computer.</p>
+  <div id="loader">
+    <button id="load" class="main">Load the model (142 MB)</button>
+    <p id="load-note">Works best on a computer. Your browser keeps it for next time.</p>
+    <progress id="bar" max="100" value="0" hidden aria-label="Download progress"></progress>
+  </div>
+</header>
+
+<main>
+<section class="band" id="ask">
+  <div role="tablist" aria-label="What to do">
+    <button role="tab" id="tab-write" data-mode="write" aria-controls="form">Continue a text</button>
+    <button role="tab" id="tab-instruct" data-mode="instruct" aria-controls="form">Follow an instruction</button>
+    <button role="tab" id="tab-spam" data-mode="spam" aria-controls="form">Check for spam</button>
+  </div>
+  <form id="form" role="tabpanel">
+    <label for="text" id="text-label"></label>
+    <textarea id="text" rows="3" maxlength="1200"></textarea>
+    <div id="examples" aria-label="Examples"></div>
+    <div class="row" id="sampling">
+      <label for="temperature">Randomness <output id="temperature-value">0.7</output></label>
+      <input type="range" id="temperature" min="0" max="1.5" step="0.1" value="0.7">
+    </div>
+    <div class="row">
+      <button class="main" id="go" disabled></button>
+      <button type="button" id="stop" hidden>Stop</button>
+      <span id="status" role="status"></span>
+    </div>
+  </form>
+  <div id="answer" aria-live="polite"></div>
+</section>
+
+<section class="band" id="inside">
+  <h2 id="inside-title">How it got there</h2>
+  <p id="inside-note"></p>
+  <div id="tokens" aria-label="Words the model read"></div>
+  <div class="columns">
+    <div>
+      <h3 id="layers-title"></h3>
+      <p class="hint" id="layers-hint"></p>
+      <table id="layers"><thead></thead><tbody></tbody></table>
+    </div>
+    <div>
+      <h3>What it looked at</h3>
+      <p class="hint">Darker words above got more attention. Each layer has 12 attention heads, which often look for different things.</p>
+      <div class="pickers">
+        <label for="layer">Layer <select id="layer"></select></label>
+        <label for="head">Head <select id="head"></select></label>
+      </div>
+      <table id="looked"><thead><tr><th>Word</th><th>Share of attention</th></tr></thead><tbody></tbody></table>
+      <p class="hint" id="first-note"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <p>This is a small model from 2019. It often gets facts wrong, and its spam check makes mistakes, such as flagging genuine one-time passwords.</p>
+  <p><a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch">Code on GitHub</a>. Based on Sebastian Raschka's book <i>Build a Large Language Model (From Scratch)</i>.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
