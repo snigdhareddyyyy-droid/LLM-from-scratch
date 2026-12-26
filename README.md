@@ -11,6 +11,7 @@ pip install -r requirements-dev.txt
 python -m pytest                          # run the tests
 python -m scripts.pretrain --epochs 10    # train on the-verdict.txt
 python -m scripts.generate "Every effort moves you"   # GPT-2 weights, downloads 550 MB once
+python -m scripts.inspect_text "The Eiffel Tower is in the city of"   # the prediction after each layer
 python -m scripts.train_spam              # finetune as a spam classifier, about 4 minutes on 4 CPU cores
 ```
 
@@ -38,6 +39,7 @@ The accuracies are effectively equal: each is one run on 258 test messages, so
 | `llm_scratch/` | Model, data loading, training and text generation, GPT-2 weight loading, spam classification, LoRA |
 | `scripts/pretrain.py` | Trains the model and saves the weights and loss chart |
 | `scripts/generate.py` | Generates text with GPT-2's pretrained weights |
+| `scripts/inspect_text.py` | Shows how GPT-2's prediction forms, layer by layer |
 | `scripts/train_spam.py` | Finetunes the spam classifier and saves its results |
 | `results/` | Measured results from the training scripts |
 | `tests/` | Tests, which need no downloads |
