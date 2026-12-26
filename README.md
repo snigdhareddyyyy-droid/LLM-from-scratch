@@ -10,14 +10,16 @@ page covers setup.
 pip install -r requirements-dev.txt
 python -m pytest                          # run the tests
 python -m scripts.pretrain --epochs 10    # train on the-verdict.txt
+python -m scripts.generate "Every effort moves you"   # GPT-2 weights, downloads 550 MB once
 ```
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `llm_scratch/` | Model, data loading, training and text generation |
+| `llm_scratch/` | Model, data loading, training and text generation, GPT-2 weight loading |
 | `scripts/pretrain.py` | Trains the model and saves the weights and loss chart |
+| `scripts/generate.py` | Generates text with GPT-2's pretrained weights |
 | `tests/` | Tests, which need no downloads |
 | `first.ipynb` | The learning notebook, building each piece step by step |
 
