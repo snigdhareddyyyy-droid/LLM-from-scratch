@@ -40,7 +40,7 @@ async function download(name, onBytes) {
 async function load(progress) {
   let received = 0;
   const onBytes = (n) => progress({ received: (received += n) });
-  const names = [...Array(PARTS).keys()].map((i) => `gpt2.onnx.${i}`).concat("spam.bin", "instruct.bin");
+  const names = [...Array(PARTS).keys()].map((i) => `gpt2.onnx.${i}`).concat("spam_disguise.bin", "instruct.bin");
   const files = await Promise.all(names.map((name) => download(name, onBytes)));
   progress({ starting: true });
 
@@ -128,17 +128,31 @@ async function generate({ prompt, adapter, maxTokens, temperature = 0, topK = 40
   return { ids, made, text: decode(made) };
 }
 
-function spamScores(results) {
+function spamScores(results, layer) {
   // The spam adapter's own output layer: two rows of weights, then two biases
   const { head } = adapters.spam;
-  return [...Array(LAYERS).keys()].map((layer) => {
-    const scores = [0, 1].map((row) => {
-      let sum = head[2 * WIDTH + row];
-      for (let i = 0; i < WIDTH; i++) sum += head[row * WIDTH + i] * results[layer * WIDTH + i];
-      return sum;
-    });
-    return softmax(scores)[1];
+  return [0, 1].map((row) => {
+    let sum = head[2 * WIDTH + row];
+    for (let i = 0; i < WIDTH; i++) sum += head[row * WIDTH + i] * results[layer * WIDTH + i];
+    return sum;
   });
+}
+
+// How far each word pushed the verdict: score the message again without it
+async function explain({ text }, progress) {
+  const words = text.match(/\S+/g), effects = [];
+  const score = async (list) => {
+    const { results } = await run(list.length ? tokenize(list.join(" ")) : [END], "spam");
+    const [normal, spam] = spamScores(results.data, LAYERS - 1);
+    return spam - normal;
+  };
+  const full = await score(words);
+  for (let i = 0; i < words.length && !stopRequested; i++) {
+    effects.push(full - (await score(words.toSpliced(i, 1))));
+    progress({ done: i + 1, total: words.length });
+    await new Promise((resolve) => setTimeout(resolve)); // lets a "stop" message in
+  }
+  return { words, effects };
 }
 
 // What each layer thinks after reading `ids`, and what the last token looks at
@@ -156,13 +170,14 @@ async function inspect({ ids, adapter }) {
     const probs = softmax(out.logits.data.subarray(layer * VOCAB, (layer + 1) * VOCAB));
     return best(probs, 3).map((i) => [decode([i]), probs[i]]);
   });
-  return { attention, guesses, spam: adapter === "spam" ? spamScores(out.results.data) : null };
+  return { attention, guesses, spam: adapter === "spam" ? guesses.map((_, layer) => softmax(spamScores(out.results.data, layer))[1]) : null };
 }
 
 const actions = {
   load: (_, progress) => load(progress),
   generate,
   inspect,
+  explain,
   tokens: ({ text }) => {
     const ids = tokenize(text);
     if (ids.length > 256) throw new Error("Please keep the text under 256 tokens, about 190 words.");
