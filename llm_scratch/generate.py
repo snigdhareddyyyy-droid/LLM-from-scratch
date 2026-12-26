@@ -13,11 +13,12 @@ def token_ids_to_text(token_ids, tokenizer):
 
 
 @torch.no_grad()
-def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=None):
+def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=None, eos_id=None):
     """Repeatedly append one new token to idx, of shape (batch, tokens).
 
     temperature=0 always picks the most likely token. Higher values sample more
     freely, and top_k limits the choice to the k most likely tokens.
+    Generation stops early once every text in the batch produces eos_id.
     Call model.eval() first, or dropout makes the output random.
     """
     for _ in range(max_new_tokens):
@@ -30,5 +31,7 @@ def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=No
             idx_next = torch.multinomial(probs, num_samples=1)
         else:
             idx_next = torch.argmax(logits, dim=-1, keepdim=True)
+        if eos_id is not None and (idx_next == eos_id).all():
+            break
         idx = torch.cat((idx, idx_next), dim=1)
     return idx
