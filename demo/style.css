@@ -45,3 +45,7 @@ td:first-child,th:first-child{white-space:nowrap}
 .pickers{display:flex;gap:16px;margin:10px 0}
 select{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
 .error{color:var(--red);font-weight:600}
+mark{color:inherit;border-radius:2px;padding:2px 3px;background:color-mix(in srgb,var(--c) calc(var(--w,0)*55%),transparent)}
+.to-spam{--c:var(--red)}.to-fine{--c:var(--slate)}
+#answer .effects{line-height:1.9}#answer .hint div{margin-bottom:6px}
+.hint mark{color:var(--ink)}

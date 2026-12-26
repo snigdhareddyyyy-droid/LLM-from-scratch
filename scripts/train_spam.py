@@ -5,6 +5,7 @@ Run from the repository root: python -m scripts.train_spam
 
 import argparse
 import json
+import random
 import sys
 import time
 from pathlib import Path
@@ -12,6 +13,7 @@ from pathlib import Path
 import torch
 
 from llm_scratch.data import get_tokenizer
+from llm_scratch.disguise import TRAINED, randomly_disguise
 from llm_scratch.pretrained import load_gpt2
 from llm_scratch.spam import (
     METHODS, balanced_split, evaluate_classifier, load_messages, make_loader, prepare_classifier,
@@ -44,9 +46,12 @@ def main():
     parser.add_argument("--lr", type=float, help="default: 5e-4 for LoRA, 5e-5 otherwise")
     parser.add_argument("--max-length", type=int, default=256)
     parser.add_argument("--seed", type=int, default=123)
-    parser.add_argument("--results", help="default: results/spam_<method>.json")
-    parser.add_argument("--weights", help="default: checkpoints/spam_<method>.pth")
+    parser.add_argument("--disguise", action="store_true",
+                        help="disguise half the training messages, of both kinds, differently each epoch")
+    parser.add_argument("--results", help="default: results/spam_<method>[_disguise].json")
+    parser.add_argument("--weights", help="default: checkpoints/spam_<method>[_disguise].pth")
     args = parser.parse_args()
+    name = f"spam_{args.method}" + ("_disguise" if args.disguise else "")
     if args.lr is None:
         # LoRA's correction starts at zero and needs larger steps to grow
         args.lr = 5e-4 if args.method == "lora" else 5e-5
@@ -56,18 +61,23 @@ def main():
     tokenizer = get_tokenizer()
     train, val, test, leftover = balanced_split(load_messages(), seed=args.seed)
 
-    def loader(messages, shuffle=False):
-        return make_loader(messages, tokenizer, args.max_length, args.batch_size, shuffle)
+    def loader(messages, shuffle=False, change=None):
+        return make_loader(messages, tokenizer, args.max_length, args.batch_size, shuffle, change)
 
     model = prepare_classifier(load_gpt2(drop_rate=0.0), args.method, args.rank, args.alpha).to(device)
     torch.manual_seed(args.seed)  # so every method sees the messages in the same order
+    rng = random.Random(args.seed)
+    change = (lambda text: randomly_disguise(text, rng=rng)) if args.disguise else None
     start = time.time()
-    history = train_classifier(model, loader(train, True), loader(val), device, args.epochs, args.lr)
+    history = train_classifier(
+        model, loader(train, True, change), loader(val), device, args.epochs, args.lr
+    )
     seconds = time.time() - start
     peak_memory = peak_memory_megabytes()
 
     results = {
         "method": args.method,
+        "disguises_trained_on": list(TRAINED) if args.disguise else [],
         "learning_rate": args.lr,
         "trained_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
         "epochs": args.epochs, "seed": args.seed, "device": str(device),
@@ -78,10 +88,10 @@ def main():
         "test": evaluate_classifier(model, loader(test), device),
         "unseen_normal_messages": evaluate_classifier(model, loader(leftover), device),
     }
-    weights = args.weights or f"checkpoints/spam_{args.method}.pth"
+    weights = args.weights or f"checkpoints/{name}.pth"
     save_classifier(model, weights, method=args.method, rank=args.rank, alpha=args.alpha)
     results["saved_megabytes"] = round(Path(weights).stat().st_size / 1e6, 1)
-    path = Path(args.results or f"results/spam_{args.method}.json")
+    path = Path(args.results or f"results/{name}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(results, indent=2) + "\n")
     print(json.dumps({k: results[k] for k in ("test", "unseen_normal_messages")}, indent=2))
