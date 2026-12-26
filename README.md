@@ -15,6 +15,24 @@ python -m scripts.inspect_text "The Eiffel Tower is in the city of"   # the pred
 python -m scripts.train_spam              # finetune as a spam classifier, about 4 minutes on 4 CPU cores
 ```
 
+## Browser demo
+
+**[Try it live](https://snigdhareddyyyy-droid.github.io/LLM-from-scratch/)** (a 142 MB download, best on a computer).
+
+`demo/` runs the model in the visitor's browser: continue a text, follow an
+instruction (next to the original GPT-2's answer), check a message for spam, and
+see each layer's guess and attention. To build it, train both adapters with
+`--method lora`, then:
+
+```bash
+pip install -r requirements-demo.txt
+python -m scripts.export_browser            # writes 142 MB to demo/model
+python -m http.server --directory demo      # open http://localhost:8000
+```
+
+The live site is served from the `gh-pages` branch, which holds the contents of
+`demo/` including the model files.
+
 ## LoRA compared with full finetuning
 
 LoRA, written from scratch in `llm_scratch/lora.py`, freezes GPT-2 and trains
@@ -58,6 +76,7 @@ the 124M model. `results/instruct_lora.json` has every answer, before and after.
 | `scripts/train_spam.py` | Finetunes the spam classifier and saves its results |
 | `scripts/train_instruct.py` | Finetunes the instruction follower and compares it with GPT-2 |
 | `results/` | Measured results from the training scripts |
+| `demo/` | The browser demo; `scripts/export_browser.py` prepares its model |
 | `tests/` | Tests, which need no downloads |
 | `first.ipynb` | The learning notebook, building each piece step by step |
 
