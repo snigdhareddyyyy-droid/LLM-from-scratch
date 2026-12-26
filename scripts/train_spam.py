@@ -5,6 +5,7 @@ Run from the repository root: python -m scripts.train_spam
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -13,22 +14,42 @@ import torch
 from llm_scratch.data import get_tokenizer
 from llm_scratch.pretrained import load_gpt2
 from llm_scratch.spam import (
-    balanced_split, evaluate_classifier, load_messages, make_loader, prepare_classifier,
+    METHODS, balanced_split, evaluate_classifier, load_messages, make_loader, prepare_classifier,
     save_classifier, train_classifier,
 )
 
 
+def peak_memory_megabytes():
+    """Highest memory use so far: GPU memory if there is a GPU, else the process's.
+
+    Returns None on Windows without a GPU, where Python can't measure it.
+    """
+    if torch.cuda.is_available():
+        return torch.cuda.max_memory_allocated() / 1e6
+    try:
+        import resource
+    except ImportError:
+        return None
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak / 1e6 if sys.platform == "darwin" else peak / 1e3
+
+
 def main():
     parser = argparse.ArgumentParser(description="Finetune GPT-2 as a spam classifier.")
-    parser.add_argument("--train-all", action="store_true", help="train every weight, not only the last block")
+    parser.add_argument("--method", choices=METHODS, default="last_block", help="which weights to train")
+    parser.add_argument("--rank", type=int, default=8, help="LoRA rank")
+    parser.add_argument("--alpha", type=float, default=16, help="LoRA scaling")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=8)
-    parser.add_argument("--lr", type=float, default=5e-5)
+    parser.add_argument("--lr", type=float, help="default: 5e-4 for LoRA, 5e-5 otherwise")
     parser.add_argument("--max-length", type=int, default=256)
     parser.add_argument("--seed", type=int, default=123)
-    parser.add_argument("--results", default="results/spam_last_block.json")
-    parser.add_argument("--weights", default="checkpoints/spam_last_block.pth")
+    parser.add_argument("--results", help="default: results/spam_<method>.json")
+    parser.add_argument("--weights", help="default: checkpoints/spam_<method>.pth")
     args = parser.parse_args()
+    if args.lr is None:
+        # LoRA's correction starts at zero and needs larger steps to grow
+        args.lr = 5e-4 if args.method == "lora" else 5e-5
 
     torch.manual_seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -38,25 +59,31 @@ def main():
     def loader(messages, shuffle=False):
         return make_loader(messages, tokenizer, args.max_length, args.batch_size, shuffle)
 
-    model = prepare_classifier(load_gpt2(drop_rate=0.0), args.train_all).to(device)
+    model = prepare_classifier(load_gpt2(drop_rate=0.0), args.method, args.rank, args.alpha).to(device)
+    torch.manual_seed(args.seed)  # so every method sees the messages in the same order
     start = time.time()
     history = train_classifier(model, loader(train, True), loader(val), device, args.epochs, args.lr)
     seconds = time.time() - start
+    peak_memory = peak_memory_megabytes()
 
     results = {
-        "trained": "all weights" if args.train_all else "last block",
+        "method": args.method,
+        "learning_rate": args.lr,
         "trained_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
         "epochs": args.epochs, "seed": args.seed, "device": str(device),
         "training_seconds": round(seconds),
+        "peak_memory_megabytes": peak_memory and round(peak_memory),
         "messages": {"train": len(train), "validation": len(val), "test": len(test)},
         "history": history,
         "test": evaluate_classifier(model, loader(test), device),
         "unseen_normal_messages": evaluate_classifier(model, loader(leftover), device),
     }
-    path = Path(args.results)
+    weights = args.weights or f"checkpoints/spam_{args.method}.pth"
+    save_classifier(model, weights, method=args.method, rank=args.rank, alpha=args.alpha)
+    results["saved_megabytes"] = round(Path(weights).stat().st_size / 1e6, 1)
+    path = Path(args.results or f"results/spam_{args.method}.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(results, indent=2) + "\n")
-    save_classifier(model, args.weights)
     print(json.dumps({k: results[k] for k in ("test", "unseen_normal_messages")}, indent=2))
 
 
