@@ -14,7 +14,7 @@ def small_pad_id(monkeypatch):
 @pytest.fixture
 def classifier(cfg):
     torch.manual_seed(123)
-    return spam.prepare_classifier(GPTModel(cfg), train_all=True)
+    return spam.prepare_classifier(GPTModel(cfg), "full")
 
 
 def test_load_messages_drops_duplicates(tmp_path):
@@ -59,12 +59,16 @@ def test_empty_message_is_rejected(classifier, tokenizer):
         spam.spam_probability(classifier, "", tokenizer)
 
 
-def test_save_and_load_round_trip(cfg, tokenizer, tmp_path, monkeypatch):
+@pytest.mark.parametrize("method", spam.METHODS)
+def test_save_and_load_round_trip(method, cfg, tokenizer, tmp_path, monkeypatch):
     cfg = {**cfg, "qkv_bias": True}
     save_file(fake_gpt2_weights(cfg), tmp_path / "gpt2-tiny.safetensors")
     monkeypatch.setitem(pretrained.GPT2_MODELS, "tiny", (cfg, "unused"))
-    model = spam.prepare_classifier(pretrained.load_gpt2("tiny", tmp_path))
-    torch.nn.init.normal_(model.trf_blocks[-1].ff.layers[0].weight)
-    spam.save_classifier(model, tmp_path / "spam.pth", size="tiny")
+    model = spam.prepare_classifier(pretrained.load_gpt2("tiny", tmp_path), method, rank=4)
+    with torch.no_grad():  # stand in for training
+        for param in model.parameters():
+            if param.requires_grad:
+                param += 0.1 * torch.randn_like(param)
+    spam.save_classifier(model, tmp_path / "spam.pth", size="tiny", method=method, rank=4)
     loaded = spam.load_classifier(tmp_path / "spam.pth", cache_dir=tmp_path)
     assert spam.spam_probability(loaded, "hello", tokenizer) == spam.spam_probability(model, "hello", tokenizer)

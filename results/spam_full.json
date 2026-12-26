@@ -1,0 +1,64 @@
+{
+  "method": "full",
+  "learning_rate": 5e-05,
+  "trained_parameters": 124441346,
+  "epochs": 5,
+  "seed": 123,
+  "device": "cpu",
+  "training_seconds": 596,
+  "peak_memory_megabytes": 5913,
+  "messages": {
+    "train": 898,
+    "validation": 128,
+    "test": 258
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.19470027086941033,
+      "val_loss": 0.08384350943379104,
+      "val_accuracy": 0.9609375
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.03072852020006459,
+      "val_loss": 0.046492256960846134,
+      "val_accuracy": 0.984375
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.01911068888297377,
+      "val_loss": 0.09688435868883971,
+      "val_accuracy": 0.9609375
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.013927378339634873,
+      "val_loss": 0.02704405103577301,
+      "val_accuracy": 0.9921875
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0011643692284546594,
+      "val_loss": 0.01516665394933625,
+      "val_accuracy": 0.9921875
+    }
+  ],
+  "test": {
+    "loss": 0.05469556598934084,
+    "accuracy": 0.9844961240310077,
+    "true_spam": 141,
+    "false_spam": 2,
+    "true_ham": 113,
+    "false_ham": 2
+  },
+  "unseen_normal_messages": {
+    "loss": 0.029706650858885422,
+    "accuracy": 0.989938080495356,
+    "true_spam": 0,
+    "false_spam": 39,
+    "true_ham": 3837,
+    "false_ham": 0
+  },
+  "saved_megabytes": 497.8
+}
