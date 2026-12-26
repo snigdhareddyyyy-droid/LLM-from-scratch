@@ -32,15 +32,31 @@ The accuracies are effectively equal: each is one run on 258 test messages, so
 5e-5. Reproduce a row with `python -m scripts.train_spam --method lora` (or
 `full`, or `last_block`).
 
+## Following instructions
+
+`python -m scripts.train_instruct --method lora` teaches GPT-2 to answer
+instructions, using 913 examples and about 5 minutes of training on 4 CPU cores.
+On 107 held-out instructions:
+
+| | Original GPT-2 | After finetuning |
+|---|---|---|
+| Loss on the reference answers | 3.54 | 1.44 |
+| Answers matching the reference exactly | 0 | 4 |
+
+It learns to answer in the right form, where the original mostly repeats the
+question. Its facts and arithmetic are still often wrong, which is a limit of
+the 124M model. `results/instruct_lora.json` has every answer, before and after.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `llm_scratch/` | Model, data loading, training and text generation, GPT-2 weight loading, spam classification, LoRA |
+| `llm_scratch/` | Model, data loading, training and text generation, GPT-2 weight loading, spam classification, LoRA, instruction following |
 | `scripts/pretrain.py` | Trains the model and saves the weights and loss chart |
 | `scripts/generate.py` | Generates text with GPT-2's pretrained weights |
 | `scripts/inspect_text.py` | Shows how GPT-2's prediction forms, layer by layer |
 | `scripts/train_spam.py` | Finetunes the spam classifier and saves its results |
+| `scripts/train_instruct.py` | Finetunes the instruction follower and compares it with GPT-2 |
 | `results/` | Measured results from the training scripts |
 | `tests/` | Tests, which need no downloads |
 | `first.ipynb` | The learning notebook, building each piece step by step |
