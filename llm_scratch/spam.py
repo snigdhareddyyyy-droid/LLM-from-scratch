@@ -9,8 +9,11 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
+from llm_scratch.lora import add_lora
+
 SPAM_URL = "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip"
 LABELS = ("not spam", "spam")
+METHODS = ("last_block", "full", "lora")
 PAD_ID = 50256  # <|endoftext|>
 
 
@@ -67,18 +70,25 @@ def make_loader(messages, tokenizer, max_length, batch_size=8, shuffle=False):
     return DataLoader(messages, batch_size=batch_size, shuffle=shuffle, collate_fn=collate)
 
 
-def prepare_classifier(model, train_all=False):
+def prepare_classifier(model, method="last_block", rank=8, alpha=16):
     """Swap the vocabulary output for two classes and choose what to train.
 
-    By default only the last transformer block, the final norm and the new output
-    layer are trained. train_all=True trains every weight.
+    method is "last_block" (the last transformer block and final norm), "full"
+    (every weight) or "lora" (small matrices beside frozen weights). The new
+    output layer is always trained.
     """
-    for param in model.parameters():
-        param.requires_grad = train_all
+    if method not in METHODS:
+        raise ValueError(f"Unknown method {method!r}; choose from {', '.join(METHODS)}")
+    if method == "lora":
+        add_lora(model, rank, alpha)
+    else:
+        for param in model.parameters():
+            param.requires_grad = method == "full"
+    if method == "last_block":
+        for module in (model.trf_blocks[-1], model.final_norm):
+            for param in module.parameters():
+                param.requires_grad = True
     model.out_head = torch.nn.Linear(model.tok_emb.embedding_dim, len(LABELS))
-    for module in (model.trf_blocks[-1], model.final_norm):
-        for param in module.parameters():
-            param.requires_grad = True
     return model
 
 
@@ -148,18 +158,22 @@ def spam_probability(model, text, tokenizer, device="cpu", max_length=256):
     return torch.softmax(logits, dim=-1)[1].item()
 
 
-def save_classifier(model, path, size="124M"):
+def save_classifier(model, path, size="124M", method="last_block", rank=8, alpha=16):
     """Save only the trained weights; the rest are the public GPT-2 ones."""
     trained = {n: p.detach().cpu() for n, p in model.named_parameters() if p.requires_grad}
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    torch.save({"size": size, "weights": trained}, path)
+    settings = {"size": size, "method": method, "rank": rank, "alpha": alpha}
+    torch.save({**settings, "weights": trained}, path)
 
 
 def load_classifier(path, cache_dir="checkpoints"):
     from llm_scratch.pretrained import load_gpt2
 
     saved = torch.load(path, map_location="cpu", weights_only=True)
-    model = prepare_classifier(load_gpt2(saved["size"], cache_dir, drop_rate=0.0))
+    model = prepare_classifier(
+        load_gpt2(saved["size"], cache_dir, drop_rate=0.0),
+        saved.get("method", "last_block"), saved.get("rank", 8), saved.get("alpha", 16),
+    )
     unexpected = model.load_state_dict(saved["weights"], strict=False).unexpected_keys
     if unexpected:
         raise RuntimeError(f"Unexpected weights in {path}: {unexpected}")

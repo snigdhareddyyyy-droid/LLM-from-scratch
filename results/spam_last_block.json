@@ -1,10 +1,12 @@
 {
-  "trained": "last block",
+  "method": "last_block",
+  "learning_rate": 5e-05,
   "trained_parameters": 7090946,
   "epochs": 5,
   "seed": 123,
   "device": "cpu",
-  "training_seconds": 236,
+  "training_seconds": 172,
+  "peak_memory_megabytes": 1752,
   "messages": {
     "train": 898,
     "validation": 128,
@@ -13,49 +15,50 @@
   "history": [
     {
       "epoch": 1,
-      "train_loss": 0.6006460259512962,
-      "val_loss": 0.17377948854118586,
-      "val_accuracy": 0.9765625
+      "train_loss": 0.5937772644787429,
+      "val_loss": 0.1698828605003655,
+      "val_accuracy": 0.96875
     },
     {
       "epoch": 2,
-      "train_loss": 0.1532576501800913,
-      "val_loss": 0.0642024043481797,
-      "val_accuracy": 0.9765625
+      "train_loss": 0.15486561512379576,
+      "val_loss": 0.06066176714375615,
+      "val_accuracy": 0.984375
     },
     {
       "epoch": 3,
-      "train_loss": 0.08911424818659255,
-      "val_loss": 0.0450363724376075,
+      "train_loss": 0.08930615914927459,
+      "val_loss": 0.04057551152072847,
       "val_accuracy": 0.984375
     },
     {
       "epoch": 4,
-      "train_loss": 0.06064174440118976,
-      "val_loss": 0.029438334677251987,
+      "train_loss": 0.06034644439874553,
+      "val_loss": 0.03182327904505655,
       "val_accuracy": 0.984375
     },
     {
       "epoch": 5,
-      "train_loss": 0.0373813105692137,
-      "val_loss": 0.023033137011225335,
-      "val_accuracy": 1.0
+      "train_loss": 0.03918477916521723,
+      "val_loss": 0.029984457403770648,
+      "val_accuracy": 0.984375
     }
   ],
   "test": {
-    "loss": 0.03768033514976097,
+    "loss": 0.045172792917131915,
     "accuracy": 0.9844961240310077,
-    "true_spam": 142,
-    "false_spam": 3,
-    "true_ham": 112,
-    "false_ham": 1
+    "true_spam": 143,
+    "false_spam": 4,
+    "true_ham": 111,
+    "false_ham": 0
   },
   "unseen_normal_messages": {
-    "loss": 0.04004680172716132,
-    "accuracy": 0.989938080495356,
+    "loss": 0.06462667399889552,
+    "accuracy": 0.9842621259029928,
     "true_spam": 0,
-    "false_spam": 39,
-    "true_ham": 3837,
+    "false_spam": 61,
+    "true_ham": 3815,
     "false_ham": 0
-  }
+  },
+  "saved_megabytes": 28.4
 }
