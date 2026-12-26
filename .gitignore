@@ -13,3 +13,6 @@ venv/
 *.onnx
 checkpoints/
 data/
+
+# Built by scripts/export_browser.py
+demo/model/
