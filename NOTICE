@@ -1,0 +1,9 @@
+LLM from scratch
+
+This project follows the book "Build a Large Language Model (From Scratch)" by
+Sebastian Raschka. Parts of the code are adapted from the book's repository,
+https://github.com/rasbt/LLMs-from-scratch
+Copyright 2023-2026 Sebastian Raschka, licensed under the Apache License 2.0.
+
+Changes from the original: the code is reorganised into the llm_scratch
+package, with its own comments, tests and command-line script.
