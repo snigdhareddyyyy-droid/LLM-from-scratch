@@ -12,3 +12,4 @@ venv/
 *.safetensors
 *.onnx
 checkpoints/
+data/
