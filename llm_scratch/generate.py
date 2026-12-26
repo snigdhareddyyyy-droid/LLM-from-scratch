@@ -13,13 +13,22 @@ def token_ids_to_text(token_ids, tokenizer):
 
 
 @torch.no_grad()
-def generate(model, idx, max_new_tokens, context_size):
-    """Greedy decoding: repeatedly append the most likely next token.
+def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=None):
+    """Repeatedly append one new token to idx, of shape (batch, tokens).
 
+    temperature=0 always picks the most likely token. Higher values sample more
+    freely, and top_k limits the choice to the k most likely tokens.
     Call model.eval() first, or dropout makes the output random.
     """
     for _ in range(max_new_tokens):
-        logits = model(idx[:, -context_size:])  # keep only what fits in the context
-        idx_next = torch.argmax(logits[:, -1, :], dim=-1, keepdim=True)
+        logits = model(idx[:, -context_size:])[:, -1, :]  # keep only what fits in the context
+        if top_k is not None:
+            kth_largest = torch.topk(logits, min(top_k, logits.shape[-1])).values[:, -1:]
+            logits = logits.masked_fill(logits < kth_largest, -torch.inf)
+        if temperature > 0:
+            probs = torch.softmax(logits / temperature, dim=-1)
+            idx_next = torch.multinomial(probs, num_samples=1)
+        else:
+            idx_next = torch.argmax(logits, dim=-1, keepdim=True)
         idx = torch.cat((idx, idx_next), dim=1)
     return idx

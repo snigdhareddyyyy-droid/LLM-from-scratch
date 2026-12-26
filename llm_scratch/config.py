@@ -11,3 +11,7 @@ GPT_CONFIG_124M = {
     "drop_rate": 0.1,
     "qkv_bias": False,
 }
+
+# OpenAI's released weights use bias terms in the query, key and value layers.
+GPT2_CONFIG_124M = {**GPT_CONFIG_124M, "qkv_bias": True}
+GPT2_CONFIG_355M = {**GPT2_CONFIG_124M, "emb_dim": 1024, "n_layers": 24, "n_heads": 16}
