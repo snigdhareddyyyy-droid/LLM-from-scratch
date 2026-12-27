@@ -57,11 +57,15 @@ def balanced_split(messages, train_frac=0.7, val_frac=0.1, seed=123):
     return balanced[:train_end], balanced[train_end:val_end], balanced[val_end:], ham[len(spam):]
 
 
-def make_loader(messages, tokenizer, max_length, batch_size=8, shuffle=False):
-    """Batches of (padded token ids, position of each last real token, labels)."""
+def make_loader(messages, tokenizer, max_length, batch_size=8, shuffle=False, change=None):
+    """Batches of (padded token ids, position of each last real token, labels).
+
+    change, if given, rewrites each text every time it is loaded.
+    """
 
     def collate(batch):
-        ids = [tokenizer.encode(text)[:max_length] for text, _ in batch]
+        texts = [change(text) if change else text for text, _ in batch]
+        ids = [tokenizer.encode(text)[:max_length] or [PAD_ID] for text in texts]
         longest = max(len(seq) for seq in ids)
         padded = torch.tensor([seq + [PAD_ID] * (longest - len(seq)) for seq in ids])
         last = torch.tensor([len(seq) - 1 for seq in ids])

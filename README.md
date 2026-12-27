@@ -24,6 +24,10 @@ The project starts from Sebastian Raschka's book *Build a Large Language Model
   ([`inspect_model.py`](llm_scratch/inspect_model.py)).
 - **LoRA from scratch**, compared with two other finetuning methods on accuracy,
   time, memory and file size ([`lora.py`](llm_scratch/lora.py)).
+- **Spam verdicts that explain themselves**, and a spam checker tested on
+  disguised messages such as "fr33" and "f r e e", including tricks it never
+  trained on ([`explain.py`](llm_scratch/explain.py),
+  [`disguise.py`](llm_scratch/disguise.py)).
 - **A demo with no server.** One 8-bit model takes the LoRA weights as inputs, so
   a single download serves GPT-2, the spam checker and the instruction follower
   ([`export_browser.py`](scripts/export_browser.py)).
@@ -46,6 +50,32 @@ instruction answer, are in [`results/`](results).
 The accuracies are effectively equal: each is one run on 258 messages, so 0.8
 points is two messages. LoRA used a learning rate of 5e-4 and the others 5e-5.
 
+### Disguised spam
+
+A second LoRA version trained with half its messages disguised, both spam and
+normal, so that a disguise alone doesn't decide the answer. Both versions were
+then tested on the same 143 spam and 115 normal messages:
+
+| Test messages | Spam caught: standard | with disguises | Normal flagged: standard | with disguises |
+|---|---|---|---|---|
+| Unchanged | 142 | 143 | 1 | 6 |
+| Digits: fr33 | 143 | 140 | 43 | 7 |
+| Spaces: f r e e | 122 | 140 | 0 | 5 |
+| Dots: f.r.e.e (never trained on) | 133 | 140 | 2 | 0 |
+| Cyrillic lookalikes (never trained on) | 130 | 137 | 0 | 2 |
+
+The cost is more false alarms on ordinary messages: 98 of the 3,876 other normal
+messages, up from 46. The demo uses this version. These are single runs, so
+differences of a few messages don't mean much.
+
+### Which words drove the verdict
+
+Each word is removed in turn, and the change in the model's score is that word's
+effect. To check that this reflects the model, the three strongest words were
+deleted from each spam message it had caught. With the second version, that
+turned 15 of 139 verdicts to "not spam", compared with 1 of 139 when deleting
+three random words. Most verdicts survive because spam usually has several giveaways.
+
 ### Instructions: before and after finetuning
 
 LoRA, 913 training examples, about 5 minutes, tested on 107 held-out instructions:
@@ -61,8 +91,9 @@ question.
 ### Known limits
 
 - Facts and arithmetic are often wrong. This is a small model from 2019.
-- Disguised spam such as "Y0u h4ve w0n a fr33 pr1ze" gets through, and genuine
-  one-time-password messages can be flagged.
+- The spam checker leans on numbers, because 94% of the spam in the dataset
+  contains a digit. Short spam without one gets through, even undisguised ("You
+  have won a free prize, call now"), and genuine one-time passwords can be flagged.
 - The demo has been tested in Chromium only.
 
 ## How it fits together
@@ -96,6 +127,9 @@ python -m pytest
 | Generate text (downloads 550 MB once) | `python -m scripts.generate "Every effort moves you" --temperature 0.8 --top-k 40` |
 | See the guess after each layer | `python -m scripts.inspect_text "The Eiffel Tower is in the city of"` |
 | Train the spam checker | `python -m scripts.train_spam --method lora` (or `full`, `last_block`) |
+| Train it on disguised messages too | `python -m scripts.train_spam --method lora --disguise` |
+| See which words drove a verdict | `python -m scripts.explain_spam "Claim your free prize now"` |
+| Compare both versions on disguised spam | `python -m scripts.check_spam_robustness` |
 | Train the instruction follower | `python -m scripts.train_instruct --method lora` (or `full`) |
 | Train from random weights on one story | `python -m scripts.pretrain --epochs 10` |
 
@@ -103,7 +137,8 @@ A GPU is used if there is one, but isn't needed.
 
 ### Build the browser demo
 
-Train both adapters with `--method lora` first, then:
+First train the spam checker with `--method lora --disguise` and the instruction
+follower with `--method lora`, then:
 
 ```bash
 pip install -r requirements-demo.txt
