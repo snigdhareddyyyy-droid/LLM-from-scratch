@@ -1,6 +1,8 @@
-"""Test spam classifiers on disguised messages, and check that explanations hold up.
+"""Test spam classifiers on disguised, short and number-free messages, and check
+that explanations hold up.
 
-Run from the repository root after training with and without --disguise:
+Run from the repository root after training plain, with --disguise and with
+--disguise --vary:
     python -m scripts.check_spam_robustness
 """
 
@@ -13,6 +15,7 @@ from llm_scratch.data import get_tokenizer
 from llm_scratch.disguise import DISGUISES, HELD_OUT, disguise
 from llm_scratch.explain import explain, spam_log_odds, split_words
 from llm_scratch.spam import balanced_split, load_classifier, load_messages
+from llm_scratch.vary import drop_numbers, has_digit
 
 
 def outcomes(model, messages, tokenizer):
@@ -22,6 +25,24 @@ def outcomes(model, messages, tokenizer):
     return {
         "spam_caught": sum(spam), "spam_total": len(spam),
         "normal_flagged": sum(normal), "normal_total": len(normal),
+    }
+
+
+def first_words(text, n=8):
+    return " ".join(split_words(text)[:n])
+
+
+def shortcut_tests(test, leftover):
+    """Messages where length or numbers would point to the wrong answer."""
+    spam = [text for text, label in test if label == 1]
+    normal = [text for text, _ in leftover]
+    return {
+        "spam_without_numbers": [(drop_numbers(t), 1) for t in spam],
+        "spam_first_8_words": [(first_words(t), 1) for t in spam],
+        "spam_first_8_words_without_numbers": [(first_words(drop_numbers(t)), 1) for t in spam],
+        "normal_with_numbers": [(t, 0) for t in normal if any(map(has_digit, split_words(t)))],
+        "normal_25_words_or_more": [(t, 0) for t in normal if len(split_words(t)) >= 25],
+        "all_other_normal": leftover,
     }
 
 
@@ -54,13 +75,14 @@ def faithfulness(model, messages, tokenizer, remove=3, seed=0):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Test spam classifiers on disguised messages.")
+    parser = argparse.ArgumentParser(description="Test spam classifiers on messages made to fool them.")
     parser.add_argument("--weights", nargs="+", default=[
-        "checkpoints/spam_lora.pth", "checkpoints/spam_lora_disguise.pth"])
-    parser.add_argument("--results", default="results/spam_disguises.json")
+        "checkpoints/spam_lora.pth", "checkpoints/spam_lora_disguise.pth",
+        "checkpoints/spam_lora_disguise_vary.pth"])
+    parser.add_argument("--results", default="results/spam_robustness.json")
     args = parser.parse_args()
     tokenizer = get_tokenizer()
-    test = balanced_split(load_messages())[2]
+    _, _, test, leftover = balanced_split(load_messages())
 
     results = {"disguises_never_trained_on": list(HELD_OUT), "models": {}}
     for weights in args.weights:
@@ -70,6 +92,8 @@ def main():
             rng = random.Random(0)  # every model sees the same disguised messages
             changed = [(disguise(text, kind, rng), label) for text, label in test]
             report[kind] = outcomes(model, changed, tokenizer)
+        for name, messages in shortcut_tests(test, leftover).items():
+            report[name] = outcomes(model, messages, tokenizer)
         report["explanations"] = faithfulness(model, test, tokenizer)
         results["models"][Path(weights).stem] = report
         print(weights, json.dumps(report, indent=2), flush=True)

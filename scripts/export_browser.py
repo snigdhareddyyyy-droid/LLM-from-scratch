@@ -1,6 +1,6 @@
 """Export GPT-2 and the two LoRA adapters for the browser demo.
 
-Run from the repository root after training with --method lora (and --disguise for spam):
+Run from the repository root after training with --method lora (and --disguise --vary for spam):
     pip install -r requirements-demo.txt
     python -m scripts.export_browser
 
@@ -147,7 +147,7 @@ def adapter_arrays(checkpoint, n_layers):
 
 def main():
     parser = argparse.ArgumentParser(description="Export the model for the browser demo.")
-    parser.add_argument("--spam", default="checkpoints/spam_lora_disguise.pth")
+    parser.add_argument("--spam", default="checkpoints/spam_lora_disguise_vary.pth")
     parser.add_argument("--instruct", default="checkpoints/instruct_lora.pth")
     parser.add_argument("--rank", type=int, default=8)
     parser.add_argument("--out", default="demo/model")
@@ -166,7 +166,7 @@ def main():
         (out / f"gpt2.onnx.{i}").write_bytes(data[start : start + PART_BYTES])
     print(f"Model: {len(data) / 1e6:.0f} MB in {i + 1} parts")
 
-    for name, checkpoint in (("spam_disguise", args.spam), ("instruct", args.instruct)):
+    for name, checkpoint in (("spam_vary", args.spam), ("instruct", args.instruct)):
         arrays = adapter_arrays(checkpoint, len(model.trf_blocks))
         raw = np.concatenate([a.numpy().ravel() for a in arrays]).astype("<f4").tobytes()
         (out / f"{name}.bin").write_bytes(raw)

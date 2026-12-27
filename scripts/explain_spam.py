@@ -15,7 +15,7 @@ from llm_scratch.spam import load_classifier
 def main():
     parser = argparse.ArgumentParser(description="Explain a spam verdict word by word.")
     parser.add_argument("message")
-    parser.add_argument("--weights", default="checkpoints/spam_lora_disguise.pth")
+    parser.add_argument("--weights", default="checkpoints/spam_lora_disguise_vary.pth")
     args = parser.parse_args()
 
     score, effects = explain(load_classifier(args.weights), args.message, get_tokenizer())
