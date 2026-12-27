@@ -1,5 +1,7 @@
 # LLM from scratch
 
+[![Tests](https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/actions/workflows/tests.yml)
+
 GPT-2 built from scratch in PyTorch, finetuned to spot spam and follow
 instructions, and opened up so you can watch it think.
 
@@ -202,7 +204,7 @@ which holds the contents of `demo/` including the model files.
 | [`scripts/`](scripts) | Commands for the table above |
 | [`demo/`](demo) | The browser demo and the page explaining how it works |
 | [`results/`](results) | Measured results written by the training scripts |
-| [`tests/`](tests) | Tests, which need no downloads |
+| [`tests/`](tests) | Tests, which need no downloads and run on GitHub for every change |
 
 ## Credit and license
 
