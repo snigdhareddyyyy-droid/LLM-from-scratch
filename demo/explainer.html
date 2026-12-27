@@ -170,7 +170,8 @@ context = weights @ values</code></pre>
     <div>
       <h3>Sorting messages: spam or not</h3>
       <p>The output layer is swapped for a tiny one with two scores instead of 50,257. The last word's result is used, because it's the only one that has seen the whole message.</p>
-      <p>Trained on 898 text messages with LoRA, it sorted 256 of 258 unseen ones correctly. It has blind spots: spam written as “Y0u h4ve w0n” gets through, and real one-time passwords are flagged.</p>
+      <p>Trained on 898 text messages with LoRA, it sorted 256 of 258 unseen ones correctly. Spelling words as “fr33” or “f r e e” confused it, so the demo uses a second version that also trained on disguised messages. That one handles disguises much better but flags about twice as many normal messages by mistake.</p>
+      <p>Both lean on numbers, because 94% of the spam in the dataset contains one. So real one-time passwords are flagged, and short spam without a number gets through.</p>
       <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/spam.py"><code>spam.py</code></a></p>
     </div>
     <div>

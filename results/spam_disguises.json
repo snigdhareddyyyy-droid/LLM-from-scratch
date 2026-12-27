@@ -1,0 +1,84 @@
+{
+  "disguises_never_trained_on": [
+    "dots",
+    "lookalikes"
+  ],
+  "models": {
+    "spam_lora": {
+      "plain": {
+        "spam_caught": 142,
+        "spam_total": 143,
+        "normal_flagged": 1,
+        "normal_total": 115
+      },
+      "digits": {
+        "spam_caught": 143,
+        "spam_total": 143,
+        "normal_flagged": 43,
+        "normal_total": 115
+      },
+      "spaces": {
+        "spam_caught": 122,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 115
+      },
+      "dots": {
+        "spam_caught": 133,
+        "spam_total": 143,
+        "normal_flagged": 2,
+        "normal_total": 115
+      },
+      "lookalikes": {
+        "spam_caught": 130,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 115
+      },
+      "explanations": {
+        "words_removed": 3,
+        "messages": 138,
+        "flipped_by_strongest": 20,
+        "flipped_by_random": 2
+      }
+    },
+    "spam_lora_disguise": {
+      "plain": {
+        "spam_caught": 143,
+        "spam_total": 143,
+        "normal_flagged": 6,
+        "normal_total": 115
+      },
+      "digits": {
+        "spam_caught": 140,
+        "spam_total": 143,
+        "normal_flagged": 7,
+        "normal_total": 115
+      },
+      "spaces": {
+        "spam_caught": 140,
+        "spam_total": 143,
+        "normal_flagged": 5,
+        "normal_total": 115
+      },
+      "dots": {
+        "spam_caught": 140,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 115
+      },
+      "lookalikes": {
+        "spam_caught": 137,
+        "spam_total": 143,
+        "normal_flagged": 2,
+        "normal_total": 115
+      },
+      "explanations": {
+        "words_removed": 3,
+        "messages": 139,
+        "flipped_by_strongest": 15,
+        "flipped_by_random": 1
+      }
+    }
+  }
+}
