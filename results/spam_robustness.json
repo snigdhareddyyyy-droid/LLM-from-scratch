@@ -1,0 +1,230 @@
+{
+  "disguises_never_trained_on": [
+    "dots",
+    "lookalikes"
+  ],
+  "models": {
+    "spam_lora": {
+      "plain": {
+        "spam_caught": 142,
+        "spam_total": 143,
+        "normal_flagged": 1,
+        "normal_total": 115
+      },
+      "digits": {
+        "spam_caught": 143,
+        "spam_total": 143,
+        "normal_flagged": 43,
+        "normal_total": 115
+      },
+      "spaces": {
+        "spam_caught": 122,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 115
+      },
+      "dots": {
+        "spam_caught": 133,
+        "spam_total": 143,
+        "normal_flagged": 2,
+        "normal_total": 115
+      },
+      "lookalikes": {
+        "spam_caught": 130,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 115
+      },
+      "spam_without_numbers": {
+        "spam_caught": 128,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "spam_first_8_words": {
+        "spam_caught": 82,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "spam_first_8_words_without_numbers": {
+        "spam_caught": 54,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "normal_with_numbers": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 21,
+        "normal_total": 609
+      },
+      "normal_25_words_or_more": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 15,
+        "normal_total": 590
+      },
+      "all_other_normal": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 46,
+        "normal_total": 3876
+      },
+      "explanations": {
+        "words_removed": 3,
+        "messages": 138,
+        "flipped_by_strongest": 20,
+        "flipped_by_random": 2
+      }
+    },
+    "spam_lora_disguise": {
+      "plain": {
+        "spam_caught": 143,
+        "spam_total": 143,
+        "normal_flagged": 6,
+        "normal_total": 115
+      },
+      "digits": {
+        "spam_caught": 140,
+        "spam_total": 143,
+        "normal_flagged": 7,
+        "normal_total": 115
+      },
+      "spaces": {
+        "spam_caught": 140,
+        "spam_total": 143,
+        "normal_flagged": 5,
+        "normal_total": 115
+      },
+      "dots": {
+        "spam_caught": 140,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 115
+      },
+      "lookalikes": {
+        "spam_caught": 137,
+        "spam_total": 143,
+        "normal_flagged": 2,
+        "normal_total": 115
+      },
+      "spam_without_numbers": {
+        "spam_caught": 134,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "spam_first_8_words": {
+        "spam_caught": 99,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "spam_first_8_words_without_numbers": {
+        "spam_caught": 81,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "normal_with_numbers": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 25,
+        "normal_total": 609
+      },
+      "normal_25_words_or_more": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 38,
+        "normal_total": 590
+      },
+      "all_other_normal": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 98,
+        "normal_total": 3876
+      },
+      "explanations": {
+        "words_removed": 3,
+        "messages": 139,
+        "flipped_by_strongest": 15,
+        "flipped_by_random": 1
+      }
+    },
+    "spam_lora_disguise_vary": {
+      "plain": {
+        "spam_caught": 143,
+        "spam_total": 143,
+        "normal_flagged": 4,
+        "normal_total": 115
+      },
+      "digits": {
+        "spam_caught": 142,
+        "spam_total": 143,
+        "normal_flagged": 7,
+        "normal_total": 115
+      },
+      "spaces": {
+        "spam_caught": 140,
+        "spam_total": 143,
+        "normal_flagged": 2,
+        "normal_total": 115
+      },
+      "dots": {
+        "spam_caught": 139,
+        "spam_total": 143,
+        "normal_flagged": 5,
+        "normal_total": 115
+      },
+      "lookalikes": {
+        "spam_caught": 137,
+        "spam_total": 143,
+        "normal_flagged": 3,
+        "normal_total": 115
+      },
+      "spam_without_numbers": {
+        "spam_caught": 142,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "spam_first_8_words": {
+        "spam_caught": 132,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "spam_first_8_words_without_numbers": {
+        "spam_caught": 132,
+        "spam_total": 143,
+        "normal_flagged": 0,
+        "normal_total": 0
+      },
+      "normal_with_numbers": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 25,
+        "normal_total": 609
+      },
+      "normal_25_words_or_more": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 24,
+        "normal_total": 590
+      },
+      "all_other_normal": {
+        "spam_caught": 0,
+        "spam_total": 0,
+        "normal_flagged": 114,
+        "normal_total": 3876
+      },
+      "explanations": {
+        "words_removed": 3,
+        "messages": 139,
+        "flipped_by_strongest": 5,
+        "flipped_by_random": 1
+      }
+    }
+  }
+}

@@ -40,7 +40,7 @@ async function download(name, onBytes) {
 async function load(progress) {
   let received = 0;
   const onBytes = (n) => progress({ received: (received += n) });
-  const names = [...Array(PARTS).keys()].map((i) => `gpt2.onnx.${i}`).concat("spam_disguise.bin", "instruct.bin");
+  const names = [...Array(PARTS).keys()].map((i) => `gpt2.onnx.${i}`).concat("spam_vary.bin", "instruct.bin");
   const files = await Promise.all(names.map((name) => download(name, onBytes)));
   progress({ starting: true });
 

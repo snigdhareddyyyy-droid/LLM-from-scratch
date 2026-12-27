@@ -24,8 +24,9 @@ The project starts from Sebastian Raschka's book *Build a Large Language Model
   ([`inspect_model.py`](llm_scratch/inspect_model.py)).
 - **LoRA from scratch**, compared with two other finetuning methods on accuracy,
   time, memory and file size ([`lora.py`](llm_scratch/lora.py)).
-- **Spam verdicts that explain themselves**, and a spam checker tested on
-  disguised messages such as "fr33" and "f r e e", including tricks it never
+- **A spam checker that was tested on messages made to fool it.** It learned to rely on length and
+  numbers, so the training was changed to stop that. It explains each verdict, and it
+  copes with disguises such as "fr33" and "f r e e", including tricks it never
   trained on ([`explain.py`](llm_scratch/explain.py),
   [`disguise.py`](llm_scratch/disguise.py)).
 - **A demo with no server.** One 8-bit model takes the LoRA weights as inputs, so
@@ -50,31 +51,55 @@ instruction answer, are in [`results/`](results).
 The accuracies are effectively equal: each is one run on 258 messages, so 0.8
 points is two messages. LoRA used a learning rate of 5e-4 and the others 5e-5.
 
-### Disguised spam
+### Finding and fixing the spam checker's shortcuts
 
-A second LoRA version trained with half its messages disguised, both spam and
-normal, so that a disguise alone doesn't decide the answer. Both versions were
-then tested on the same 143 spam and 115 normal messages:
+The 99.2% above hides a problem. The first version missed "You have won a free
+prize, call now". In this dataset, 94% of spam contains a digit, and only 4% of the
+spam used for training has 10 words or fewer, against 47% of the normal messages.
+The model had learned to use both as shortcuts.
 
-| Test messages | Spam caught: standard | with disguises | Normal flagged: standard | with disguises |
-|---|---|---|---|---|
-| Unchanged | 142 | 143 | 1 | 6 |
-| Digits: fr33 | 143 | 140 | 43 | 7 |
-| Spaces: f r e e | 122 | 140 | 0 | 5 |
-| Dots: f.r.e.e (never trained on) | 133 | 140 | 2 | 0 |
-| Cyrillic lookalikes (never trained on) | 130 | 137 | 0 | 2 |
+Two changes to the training messages, each applied to a random half of them:
 
-The cost is more false alarms on ordinary messages: 98 of the 3,876 other normal
-messages, up from 46. The demo uses this version. These are single runs, so
-differences of a few messages don't mean much.
+- **Disguises:** words written as "fr33" or "f r e e", in both spam and normal messages.
+- **Length and numbers:** spam is shortened or loses its numbers. Normal messages
+  are shortened, joined together or given numbers ([`vary.py`](llm_scratch/vary.py)).
+
+| Out of 143 spam messages, caught | First version | + disguises | + length and numbers |
+|---|---|---|---|
+| Unchanged | 142 | 143 | 143 |
+| Numbers removed | 128 | 134 | 142 |
+| First 8 words only | 82 | 99 | 132 |
+| First 8 words, numbers removed | 54 | 81 | 132 |
+| Digits: fr33 | 143 | 140 | 142 |
+| Spaces: f r e e | 122 | 140 | 140 |
+| Dots: f.r.e.e (never trained on) | 133 | 140 | 139 |
+| Cyrillic lookalikes (never trained on) | 130 | 137 | 137 |
+
+| Normal messages wrongly flagged | First version | + disguises | + length and numbers |
+|---|---|---|---|
+| Unseen messages | 46 of 3,876 | 98 of 3,876 | 114 of 3,876 |
+| Those with 25 words or more | 15 of 590 | 38 of 590 | 24 of 590 |
+| Test messages written like "fr33" | 43 of 115 | 7 of 115 | 7 of 115 |
+
+The cost is more false alarms, 2.9% of ordinary messages instead of 1.2%. The demo
+uses the last version. These are single runs, so differences of a few messages don't
+mean much. The shortened test messages are made in a similar way to the training
+ones, so real short spam may be harder.
 
 ### Which words drove the verdict
 
 Each word is removed in turn, and the change in the model's score is that word's
 effect. To check that this reflects the model, the three strongest words were
-deleted from each spam message it had caught. With the second version, that
-turned 15 of 139 verdicts to "not spam", compared with 1 of 139 when deleting
-three random words. Most verdicts survive because spam usually has several giveaways.
+deleted from each spam message it had caught, and compared with deleting three
+random words:
+
+| Verdicts turned to "not spam" | First version | + disguises | + length and numbers |
+|---|---|---|---|
+| Three strongest words deleted | 20 of 138 | 15 of 139 | 5 of 139 |
+| Three random words deleted | 2 of 138 | 1 of 139 | 1 of 139 |
+
+The highlighted words matter more than random ones, but few verdicts hang on three
+words. The latest version spreads its decision over more of the message.
 
 ### Instructions: before and after finetuning
 
@@ -91,9 +116,8 @@ question.
 ### Known limits
 
 - Facts and arithmetic are often wrong. This is a small model from 2019.
-- The spam checker leans on numbers, because 94% of the spam in the dataset
-  contains a digit. Short spam without one gets through, even undisguised ("You
-  have won a free prize, call now"), and genuine one-time passwords can be flagged.
+- The spam checker still misses some disguised spam without a number, such as "Y0u
+  h4ve w0n a fr33 pr1ze, c4ll n0w", and can flag genuine one-time passwords.
 - The demo has been tested in Chromium only.
 
 ## How it fits together
@@ -127,9 +151,9 @@ python -m pytest
 | Generate text (downloads 550 MB once) | `python -m scripts.generate "Every effort moves you" --temperature 0.8 --top-k 40` |
 | See the guess after each layer | `python -m scripts.inspect_text "The Eiffel Tower is in the city of"` |
 | Train the spam checker | `python -m scripts.train_spam --method lora` (or `full`, `last_block`) |
-| Train it on disguised messages too | `python -m scripts.train_spam --method lora --disguise` |
+| Train the version in the demo | `python -m scripts.train_spam --method lora --disguise --vary` |
 | See which words drove a verdict | `python -m scripts.explain_spam "Claim your free prize now"` |
-| Compare both versions on disguised spam | `python -m scripts.check_spam_robustness` |
+| Compare the versions on messages made to fool them | `python -m scripts.check_spam_robustness` |
 | Train the instruction follower | `python -m scripts.train_instruct --method lora` (or `full`) |
 | Train from random weights on one story | `python -m scripts.pretrain --epochs 10` |
 
@@ -137,8 +161,8 @@ A GPU is used if there is one, but isn't needed.
 
 ### Build the browser demo
 
-First train the spam checker with `--method lora --disguise` and the instruction
-follower with `--method lora`, then:
+First train the spam checker with `--method lora --disguise --vary` and the
+instruction follower with `--method lora`, then:
 
 ```bash
 pip install -r requirements-demo.txt
