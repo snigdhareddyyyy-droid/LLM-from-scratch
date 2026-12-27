@@ -1,0 +1,51 @@
+{
+  "device": "cpu",
+  "cpu_threads": 4,
+  "runs": [
+    {
+      "new_tokens": 25,
+      "seconds": {
+        "without_cache": 1.24,
+        "with_cache": 0.54
+      },
+      "speed_up": 2.3,
+      "same_text": true
+    },
+    {
+      "new_tokens": 50,
+      "seconds": {
+        "without_cache": 2.65,
+        "with_cache": 0.99
+      },
+      "speed_up": 2.7,
+      "same_text": true
+    },
+    {
+      "new_tokens": 100,
+      "seconds": {
+        "without_cache": 6.91,
+        "with_cache": 1.98
+      },
+      "speed_up": 3.5,
+      "same_text": true
+    },
+    {
+      "new_tokens": 200,
+      "seconds": {
+        "without_cache": 19.7,
+        "with_cache": 4.19
+      },
+      "speed_up": 4.7,
+      "same_text": true
+    },
+    {
+      "new_tokens": 400,
+      "seconds": {
+        "without_cache": 69.24,
+        "with_cache": 8.72
+      },
+      "speed_up": 7.9,
+      "same_text": true
+    }
+  ]
+}

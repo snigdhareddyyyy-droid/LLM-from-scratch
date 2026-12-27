@@ -227,6 +227,13 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
   <table><thead><tr><th>Its top three choices now</th><th>Chance</th></tr></thead><tbody id="write-top"></tbody></table><figcaption>These are the model's real choices, always taking the top one.</figcaption></figure>
   <p>Always taking the top choice often gets repetitive, as you can see if you keep going. So models usually pick at random, with likelier tokens picked more often. A setting called <b>temperature</b> controls how daring that is. You can change it in the <a href="index.html">live demo</a>, where it's called Randomness.</p>
   <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/generate.py"><code>generate</code></a></div>
+  <h4>Not reading everything twice</h4>
+  <p>Look again at the loop. For each new token, the whole text goes back in at step 1, although only one token is new. The earlier words can't see the new one, because of the “no looking ahead” rule. So their keys and values come out exactly the same as last time.</p>
+  <p>A <b>KV cache</b> saves those keys and values. Then only the new token has to go through the model. It compares its own query with the saved keys and mixes the saved values.</p>
+  <figure><label class="try" for="cache-n">Drag to write more tokens after a 6-token sentence</label><input type="range" id="cache-n" min="1" max="100" value="10">
+  <div class="pair"><b id="cache-title"></b><span></span><span>Without a cache</span><div class="meter" style="--c:var(--w1)"><i id="cache-off"></i></div><span>With a cache</span><div class="meter" style="--c:var(--w5)"><i id="cache-on"></i></div></div><p class="tip" id="cache-note" aria-live="polite" style="margin-top:8px;color:var(--ink)"></p></figure>
+  <p>The text comes out the same, only sooner. The “How well it does” part shows the measured times.</p>
+  <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>LayerCache</code></a></div>
   <h4>The whole journey</h4>
   <div class="wide"><table><thead><tr><th>Step</th><th>What we have afterwards</th></tr></thead><tbody>
     <tr><td>Text</td><td>“The baker made a loaf of”</td></tr><tr><td>1. Tokens</td><td>6 whole numbers</td></tr><tr><td>2–3. Embeddings and order</td><td>6 rows × 768 numbers</td></tr><tr><td>4–6. Twelve blocks</td><td>6 rows × 768 numbers, now full of context</td></tr><tr><td>7. Scores</td><td>50,257 chances for the next token</td></tr><tr><td>8. Pick</td><td>“bread”</td></tr>
@@ -306,6 +313,12 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
   <p>All three ways below learned the same spam task from the same 898 messages.</p>
   <figure><div class="wide fit"><table><thead><tr><th>What was trained</th><th>Weights</th><th>Time</th><th>File</th><th>Accuracy</th></tr></thead><tbody><tr><td>Everything</td><td>124,441,346</td><td>9.9 min</td><td>498 MB</td><td>98.4%</td></tr><tr><td>LoRA</td><td>296,450</td><td>4.9 min</td><td>1.2 MB</td><td>99.2%</td></tr><tr><td>Last block only</td><td>7,090,946</td><td>2.9 min</td><td>28 MB</td><td>98.4%</td></tr></tbody></table></div><figcaption>One run each, on an ordinary processor with 4 cores.</figcaption></figure>
   <p>Treat the accuracies as equal, because the gap is only two messages. The real difference is that LoRA got there with 0.2% of the weights and a file about 400 times smaller.</p>
+</section>
+<section>
+  <h3>Speed: what the KV cache saves</h3>
+  <p>The model wrote the same text twice, once rereading everything and once with the cache.</p>
+  <figure><div class="wide fit"><table><thead><tr><th>New tokens</th><th>Without</th><th>With</th><th>Speed-up</th></tr></thead><tbody><tr><td>25</td><td>1.2 s</td><td>0.5 s</td><td>2.3×</td></tr><tr><td>100</td><td>6.9 s</td><td>2.0 s</td><td>3.5×</td></tr><tr><td>400</td><td>69.2 s</td><td>8.7 s</td><td>7.9×</td></tr></tbody></table></div><figcaption>On an ordinary processor with 4 cores.</figcaption></figure>
+  <p>The longer the text, the more rereading is saved, so the gap keeps growing.</p>
 </section>
 <section>
   <h3>Instructions: before and after</h3>
@@ -442,6 +455,16 @@ function drawWritten() {
 $("write-next").onclick = () => { written++; drawWritten(); };
 $("write-reset").onclick = () => { written = 0; drawWritten(); };
 drawWritten();
+
+// How many tokens go through the model, with and without the KV cache
+$("cache-n").oninput = () => {
+  const n = Number($("cache-n").value), off = 6 * n + (n * (n - 1)) / 2, on = 6 + n - 1;
+  $("cache-title").textContent = `${n} new`;
+  $("cache-off").style.width = "100%";
+  $("cache-on").style.width = (100 * on) / off + "%";
+  $("cache-note").textContent = `Tokens read by the model: ${off.toLocaleString("en")} without a cache, ${on.toLocaleString("en")} with one.`;
+};
+$("cache-n").oninput();
 
 // Loss, from the chance of the right word
 $("surprise").oninput = () => {
