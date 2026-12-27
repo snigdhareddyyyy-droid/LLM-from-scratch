@@ -9,10 +9,24 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-:root{--train:light-dark(#1d76a8,#3f9fd6);--val:light-dark(#c90d06,#e8564a)}
+:root{--train:light-dark(#1d76a8,#3f9fd6);--val:light-dark(#c90d06,#e8564a);
+/* One color per word, used everywhere that word appears */
+--w0:light-dark(#257de0,#338ced);--w1:light-dark(#f47230,#e76624);--w2:light-dark(#00b894,#00a888);--w3:light-dark(#f2a600,#d28e05);--w4:light-dark(#ee7fac,#e24d8b);--w5:light-dark(#008a17,#0aac23);--bread:light-dark(#6a4ce2,#9887ef);
+/* One deep color per part of the page */
+--p1:#14507f;--p2:#0b6350;--p3:#5b3a94}
 html{scroll-padding-top:20px}
 body{font-size:17px;line-height:1.65}
-header p{font-size:19px}
+header.band{background:#10283f;color:#fff;border:0}header p{font-size:19px}
+.quiz{margin-top:28px}.quiz .ask{font:600 clamp(24px,3.6vw,36px)/1.4 "Source Serif 4",Georgia,serif;margin-bottom:14px}
+.quiz .ask b{border-bottom:4px solid #b3a6f7;padding:0 8px;color:#cfc6ff}
+.quiz .options{display:flex;flex-wrap:wrap;gap:8px}.quiz button{border:2px solid #7f9bb4;color:#fff;font-weight:600;min-width:96px}
+.quiz button:hover{border-color:#fff}.quiz button[aria-pressed=true]{background:#cfc6ff;border-color:#cfc6ff;color:#1b1440}
+.quiz [role=status]{min-height:60px;margin-top:14px;font-size:17px}
+.tok{background:color-mix(in srgb,var(--c) 20%,var(--bg))!important;border:2px solid var(--c)!important}
+.inline{border-radius:4px;padding:1px 6px;font-weight:600;background:color-mix(in srgb,var(--c) 22%,var(--bg));box-shadow:inset 0 -2px var(--c);white-space:nowrap}
+.try{display:block;font-weight:600;font-size:14px;margin:0 0 12px;color:var(--ink)}
+.try::before{content:"Try it";display:inline-block;background:var(--part);color:#fff;border-radius:4px;padding:2px 9px;margin-right:9px}
+[data-part="1"]{--part:var(--p1)}[data-part="2"]{--part:var(--p2)}[data-part="3"]{--part:var(--p3)}
 .page{display:grid;grid-template-columns:250px minmax(0,720px);gap:0 clamp(40px,7vw,110px);align-items:start}
 #map{position:sticky;top:20px;font-size:14px;line-height:1.35}
 #map ol{list-style:none;margin:0;padding:0}
@@ -22,14 +36,15 @@ header p{font-size:19px}
 #map small{display:block;color:var(--soft);font-size:12.5px}
 #map .loop{border:1px dashed var(--slate);border-radius:6px;padding:8px}
 #map .loop>small{text-align:center;margin-top:7px;color:var(--ink)}
-#map a[aria-current]{outline:2px solid var(--red);font-weight:600}#map a[aria-current] small{font-weight:400}
-#map .more{margin-top:18px;display:grid;gap:2px}#map .more a{border:0;background:none;padding:5px 0;text-decoration:underline}
+#map a[aria-current]{background:var(--p1);border-color:var(--p1);color:#fff;font-weight:600}#map a[aria-current] small{font-weight:400;color:#fff}
+#map a.done{background:color-mix(in srgb,var(--p1) 16%,var(--bg));border-color:color-mix(in srgb,var(--p1) 45%,var(--bg))}
+#map .more{margin-top:18px;display:grid;gap:2px}#map .more a{border-width:0 0 0 5px;border-radius:0;border-color:var(--part);background:none;padding:7px 10px}#map .more a[aria-current]{background:var(--part);border-color:var(--part)}
 @media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}#map{position:static;max-width:340px;margin-bottom:36px}}
 main h2{font-size:clamp(30px,4vw,40px);margin-top:0}
-main section+section{margin-top:60px}
-.part{border-top:4px solid var(--ink);padding-top:16px}
-main .part+section{margin-top:36px}
-main>.part:not(:first-child){margin-top:96px}
+main section{margin-top:64px}
+.part{background:var(--part);color:#fff;border-radius:10px;padding:clamp(20px,3vw,32px)}.part p:last-child{margin-bottom:0}
+main>div+div{margin-top:88px}
+.n{display:inline-grid;place-items:center;width:1.55em;height:1.55em;border-radius:50%;background:var(--part);color:#fff;font:600 .72em/1 Inter,system-ui,sans-serif;margin-right:.5em;vertical-align:.12em}
 main h3{font:600 27px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 12px;text-wrap:balance}
 main h4{font-size:17px;margin:26px 0 4px}
 figure{margin:22px 0;padding:18px;background:var(--panel);border-radius:6px}
@@ -37,7 +52,17 @@ figcaption{font-size:14px;color:var(--soft);margin-top:12px}
 .pieces{display:flex;flex-wrap:wrap;gap:6px}
 .pieces>*{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 11px;font-weight:600;text-align:center}
 .pieces small{display:block;font-weight:400;color:var(--soft)}
-.pieces button[aria-pressed=true]{outline:2px solid var(--red)}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.six button{padding:6px 0;font-weight:600;font-size:clamp(14px,3.6vw,17px)}
+.six button[aria-pressed=true],.choice button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+#arcs{display:block;width:100%;height:96px}#arcs path{fill:none;stroke-linecap:round}
+.mix{display:flex;gap:2px;height:40px;margin:6px 0 16px}.mix div{min-width:0;overflow:hidden;display:grid;place-items:center;font-size:14px;font-weight:600;border-radius:3px;background:color-mix(in srgb,var(--c) 45%,var(--bg));border-bottom:4px solid var(--c);transition:flex-grow .35s}
+.choice{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.choice button{background:var(--bg)}
+#words-map{display:block;width:100%;height:340px;background:var(--bg);border-radius:4px}#words-map text{font-size:14px;font-weight:600;fill:var(--ink)}#words-map g{cursor:pointer}#words-map g:focus-visible{outline:3px solid var(--slate)}#words-map .dim{opacity:.35}
+figure input[type=text]{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);margin-bottom:12px}
+figure input[type=range]{width:100%;accent-color:var(--part)}
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;font-size:15px}.meter{height:22px;background:var(--bg);border-radius:3px;position:relative;overflow:hidden}.meter i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.written{font-size:19px;line-height:2;min-height:76px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .nums{font:14px/1.5 ui-monospace,Consolas,monospace;white-space:nowrap}
 code{font:14px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .code{border-left:3px solid var(--slate);padding:2px 0 2px 14px;margin:22px 0 0;font-size:14px;color:var(--soft)}
@@ -46,11 +71,11 @@ code{font:14px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
 .arith{font-size:16px;margin:0}
 .block svg{display:block;width:100%;max-width:400px;height:auto;margin:auto}
 .block text{fill:var(--ink);font-size:14px}.block .s{fill:var(--soft);font-size:12.5px}
-#loss{width:100%;height:280px;display:block}#loss text{fill:var(--soft);font-size:13px}.grid{stroke:var(--line)}
+#loss{background:none;width:100%;height:280px;display:block}#loss text{fill:var(--soft);font-size:13px}.grid{stroke:var(--line)}
 .tip{min-height:24px;font-size:14px;color:var(--soft);margin:0}
 .lora{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
 .lora div{display:grid;place-items:center;text-align:center;font-size:14px}
-.lora .w{width:150px;height:150px;border:1px solid var(--line);background:var(--bg)}.lora .a{height:150px;width:12px;background:var(--slate)}.lora .b{width:150px;height:12px;background:var(--slate)}
+.lora .w{width:150px;height:150px;border:1px solid var(--line);background:var(--bg)}.lora .a{height:150px;width:12px;background:var(--w1)}.lora .b{width:150px;height:12px;background:var(--w1)}
 .answer{padding:12px 0;border-top:1px solid var(--line)}.answer:first-child{border:0;padding-top:0}.answer p{margin:4px 0;font-size:15px;overflow-wrap:anywhere}.answer small{color:var(--soft);font-size:13px;display:block}
 figure .bar i{flex:none}.later{color:var(--soft)}
 </style>
@@ -59,6 +84,12 @@ figure .bar i{flex:none}.later{color:var(--soft)}
 <header class="band">
   <h1>How a language model works</h1>
   <p>A language model does one small job: it reads some text and guesses the next word. This page follows one sentence through the model, from the text going in to the word coming out. You don't need any background.</p>
+  <div class="quiz">
+    <p class="ask">The baker made a loaf of <b id="blank">?</b></p>
+    <p>What would you say comes next?</p>
+    <div class="options" id="options" role="group" aria-label="Your guess"></div>
+    <p id="quiz-note" role="status"></p>
+  </div>
   <p>Everything shown comes from <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch">this project's own model</a>, a copy of GPT-2 built from scratch in Python. You can also <a href="index.html">try it live</a>.</p>
 </header>
 <div class="band page">
@@ -74,62 +105,65 @@ figure .bar i{flex:none}.later{color:var(--soft)}
     <li><a href="#s7">7. Score every possible word</a></li>
     <li><a href="#s8">8. Pick one, then start again</a></li>
   </ol>
-  <div class="more"><a href="#learning">How it learns</a><a href="#measures">How well it does</a></div>
+  <div class="more"><a href="#learning" data-part="2">How it learns</a><a href="#measures" data-part="3">How well it does</a></div>
 </nav>
 <main>
+<div data-part="1">
 <div class="part">
   <h2>From input to output</h2>
-  <p>We'll give the model this unfinished sentence:</p>
-  <figure><div class="pieces"><div>The baker made a loaf of …</div></div><figcaption>The model's answer will be “bread”. The question is how it gets there.</figcaption></figure>
-  <p>The model has never seen a loaf. It is a long chain of multiplications and additions, and it only works on numbers. So the plan is to turn the words into numbers, let the numbers influence each other, and turn the result back into a word.</p>
+  <p>We'll give the model the unfinished sentence “The baker made a loaf of”, and it will answer “bread”. The question is how it gets there. The model has never seen a loaf. It is a long chain of multiplications and additions, and it only works on numbers. So the plan is to turn the words into numbers, let the numbers influence each other, and turn the result back into a word.</p>
 </div>
 
 <section id="s1">
-  <h3>1. Cut the text into pieces</h3>
+  <h3><span class="n">1</span>Cut the text into pieces</h3>
   <p>The model has a fixed list of 50,257 pieces of text, called <b>tokens</b>. A program called a tokenizer cuts the sentence into tokens and looks up each one's place in the list.</p>
-  <figure><div class="pieces" id="pieces"></div><figcaption>Each token with its number in the list. “bread” is on the list too, as number 8509.</figcaption></figure>
+  <figure><div class="pieces" id="pieces"></div><figcaption>Each token with its number in the list. “bread” is on the list too, as number 8509. From here on, every word keeps its colour.</figcaption></figure>
   <p>Common words are usually one token. Rare words are built from several, so the model can read words it has never met. For example, “Tokenization” becomes “Token” and “ization”.</p>
+  <figure><label class="try" for="own-text">Type something and see how it is cut up</label><input type="text" id="own-text" maxlength="120" value="Unbelievably, tokenization works on emojis 🙂"><div class="pieces" id="own-pieces" aria-live="polite"></div><figcaption id="own-note">Try a long word, a name or a word from another language.</figcaption></figure>
   <p>The token number is only a label, like a page number. It says nothing about meaning. That comes next.</p>
   <div class="code"><pre><code>ids = tokenizer.encode("The baker made a loaf of")</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/data.py"><code>data.py</code></a></div>
 </section>
 
 <section id="s2">
-  <h3>2. Turn each piece into a list of numbers</h3>
+  <h3><span class="n">2</span>Turn each piece into a list of numbers</h3>
   <p>To work with meaning, the model keeps a list of 768 numbers for every token. This list is called an <b>embedding</b>.</p>
-  <p>Think of a map, where two numbers give a town's position and nearby towns have similar numbers. An embedding is a position too, with 768 numbers instead of two. Words used in similar ways end up close together. In this model, the closest words to “baker” include “bakery”, “bake” and “brewer”.</p>
+  <p>Think of a map, where two numbers give a town's position and nearby towns have similar numbers. An embedding is a position too, with 768 numbers instead of two. Words used in similar ways end up close together.</p>
+  <figure><span class="try">Choose a word to find its closest neighbours</span><svg id="words-map" role="group" aria-label="Map of 17 words"></svg><p class="tip" id="map-note" aria-live="polite" style="margin-top:10px;color:var(--ink)"></p><figcaption>These positions come from the model's own numbers, flattened from 768 to 2 and nudged so the words don't overlap. Here, colour shows the kind of word. We added that; the model was never told which words are animals or cities.</figcaption></figure>
+  <p>These are the lists for our six words:</p>
   <figure><div class="wide"><table><thead><tr><th>Token</th><th>Its 768 numbers</th></tr></thead><tbody id="embeddings"></tbody></table></div><figcaption>Only the first three and the last are shown.</figcaption></figure>
   <p>Nobody chose these numbers. They started out random, and training adjusted them until they were useful.</p>
   <div class="code"><pre><code>self.tok_emb = nn.Embedding(vocab_size, emb_dim)   # 50257 rows, 768 columns</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>GPTModel</code></a></div>
 </section>
 
 <section id="s3">
-  <h3>3. Add the word order</h3>
+  <h3><span class="n">3</span>Add the word order</h3>
   <p>“Dog bites man” and “man bites dog” use the same words but mean different things. The numbers so far don't say where a word stands, so the model has a second table with 768 numbers for each position: first, second, third and so on. It adds the two lists together.</p>
-  <figure><div class="wide fit"><table><tbody>
-    <tr><td>“baker”</td><td class="nums">&nbsp;0.15, −0.01, &nbsp;0.06, …</td></tr>
-    <tr><td>+ second position</td><td class="nums">&nbsp;0.02, −0.05, −0.09, …</td></tr>
-    <tr><td><b>= “baker” as the second word</b></td><td class="nums"><b>&nbsp;0.17, −0.06, −0.03, …</b></td></tr>
-  </tbody></table></div></figure>
+  <figure><span class="try">Move “baker” to another place in the sentence</span><div class="choice" id="places" role="group" aria-label="Position"></div>
+  <div class="wide fit"><table><tbody id="place-sum"></tbody></table></div><figcaption>The first three of 768 numbers. The word's own list never changes, but the result does. That is how the model can tell the same word apart in two places.</figcaption></figure>
   <p>The sentence is now a table with 6 rows, one per token, and 768 columns. It keeps this shape all the way through the model. The next steps only change the numbers inside.</p>
   <div class="code"><pre><code>x = self.tok_emb(in_idx) + self.pos_emb(positions)</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>GPTModel.forward</code></a></div>
 </section>
 
 <section id="s4">
-  <h3>4. Attention: words share information</h3>
+  <h3><span class="n">4</span>Attention: words share information</h3>
   <p>The next word has to be guessed from the last row, “of”. On its own, “of” could be followed by almost anything. The useful clues are in other rows: “baker” and “loaf”. <b>Attention</b> is the step that lets “of” collect information from them.</p>
   <h4>How a word decides where to look</h4>
   <p>From each word's numbers, the model works out three new, shorter lists:</p>
   <p><b>Query:</b> what am I looking for?<br><b>Key:</b> what do I have to offer?<br><b>Value:</b> the information I hand over if someone picks me.</p>
   <p>It's like searching a library. Your query is what you type, the keys are the labels on the books, and the values are what's inside them.</p>
   <p>To see how well a query fits a key, the model multiplies their matching numbers and adds up the results. A bigger total is a better match. Here is the idea with made-up lists of two numbers:</p>
-  <figure><p class="arith">Query of “of”: <b>2, 1</b><br>Key of “loaf”: <b>3, 1</b> → 2×3 + 1×1 = <b>7</b>, a strong match<br>Key of “made”: <b>0, 1</b> → 2×0 + 1×1 = <b>1</b>, a weak match</p></figure>
-  <p>The scores are then turned into shares that add up to 100%. This calculation is called <b>softmax</b>. Here are the real ones from this model. Choose a word to see where it looks.</p>
+  <figure><p class="arith">Query of <span class="inline" style="--c:var(--w5)">of</span>: <b>2, 1</b><br>Key of <span class="inline" style="--c:var(--w4)">loaf</span>: <b>3, 1</b> → 2×3 + 1×1 = <b>7</b>, a strong match<br>Key of <span class="inline" style="--c:var(--w2)">made</span>: <b>0, 1</b> → 2×0 + 1×1 = <b>1</b>, a weak match</p></figure>
+  <p>The scores are then turned into shares that add up to 100%. This calculation is called <b>softmax</b>. Here are the real ones from this model.</p>
   <figure>
-    <div class="pieces" id="att-words" role="group" aria-label="Word that is looking"></div>
-    <table style="margin-top:14px"><thead><tr><th>Looks at</th><th>Match score</th><th>Share of attention</th></tr></thead><tbody id="att"></tbody></table>
-    <figcaption>Layer 1, head 7. Scores are scaled down before softmax to keep them in a steady range.</figcaption>
+    <span class="try">Choose a word to see where it looks</span>
+    <svg id="arcs" aria-hidden="true"></svg>
+    <div class="six" id="att-words" role="group" aria-label="Word that is looking"></div>
+    <p id="mix-title" style="margin:18px 0 0;font-size:15px"></p>
+    <div class="mix" id="mix" aria-hidden="true"></div>
+    <table><thead><tr><th>Looks at</th><th>Match score</th><th>Share of attention</th></tr></thead><tbody id="att"></tbody></table>
+    <figcaption>Thicker lines mean more attention. Layer 1, head 7. Scores are scaled down before softmax to keep them in a steady range.</figcaption>
   </figure>
-  <p>“of” gives 36% of its attention to “loaf” and 33% to “baker”. It then takes that mix of their values: 36% of what “loaf” offers, 33% of what “baker” offers, and a little from the rest. The row for “of” now carries a hint of baking.</p>
+  <p><span class="inline" style="--c:var(--w5)">of</span> gives 36% of its attention to <span class="inline" style="--c:var(--w4)">loaf</span> and 33% to <span class="inline" style="--c:var(--w1)">baker</span>. It then takes that mix of their values: 36% of what “loaf” offers, 33% of what “baker” offers, and a little from the rest. The row for “of” now carries a hint of baking.</p>
   <h4>Two rules</h4>
   <p><b>No looking ahead.</b> A word can only look at itself and the words before it. While training, the model practises guessing the next word at every position, so seeing later words would give the answer away. This is called the causal mask.</p>
   <p><b>Twelve at once.</b> One way of looking isn't enough. The model does this 12 times side by side, each with its own queries, keys and values. Each one is called a <b>head</b>, and different heads learn to look for different things. Their results are joined back into 768 numbers.</p>
@@ -140,16 +174,18 @@ context_vec  = attn_weights @ values                      # mix</code></pre>In t
 </section>
 
 <section id="s5">
-  <h3>5. Feed-forward: each word is worked on</h3>
+  <h3><span class="n">5</span>Feed-forward: each word is worked on</h3>
   <p>Attention moved information between words. Now each row is processed on its own, without looking at the others. If attention is a group discussion, this is everyone going back to their desk to think about what they heard.</p>
   <p>It happens in three small steps:</p>
   <figure><div class="pieces"><div>768 numbers</div><div>widen to 3,072</div><div>quieten the weak ones</div><div>shrink back to 768</div></div></figure>
   <p>Each of the 3,072 numbers can react to a different pattern in the row. The middle step, a function called GELU, lets strong reactions through and pushes weak or negative ones towards zero. Without it, stacking many layers would be no better than having one.</p>
+  <figure><label class="try" for="gelu">Drag to change how strongly a pattern reacts</label><input type="range" id="gelu" min="-3" max="3" step="0.1" value="1.5">
+  <div class="pair"><span>Goes in</span><b id="gelu-in"></b><span>Comes out</span><b id="gelu-out"></b></div><p class="tip" id="gelu-note" aria-live="polite" style="margin-top:8px;color:var(--ink)"></p></figure>
   <div class="code"><pre><code>nn.Linear(768, 3072), GELU(), nn.Linear(3072, 768)</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>FeedForward</code></a></div>
 </section>
 
 <section id="s6">
-  <h3>6. Put them together, and repeat 12 times</h3>
+  <h3><span class="n">6</span>Put them together, and repeat 12 times</h3>
   <p>Attention and feed-forward together make one <b>transformer block</b>. Two helpers keep it stable:</p>
   <figure class="block">
     <svg viewBox="0 0 400 398" role="img" aria-label="One transformer block. The table passes through normalise and attention, and the original is added back. It then passes through normalise and feed-forward, and is added back again.">
@@ -161,8 +197,8 @@ context_vec  = attn_weights @ values                      # mix</code></pre>In t
         <circle cx="150" cy="178" r="14" fill="var(--bg)"/><circle cx="150" cy="344" r="14" fill="var(--bg)"/>
       </g>
       <g fill="var(--bg)" stroke="var(--line)"><rect x="60" y="54" width="180" height="34" rx="4"/><rect x="60" y="220" width="180" height="34" rx="4"/></g>
-      <g fill="var(--bg)" stroke="var(--slate)" stroke-width="2"><rect x="60" y="106" width="180" height="38" rx="4"/><rect x="60" y="272" width="180" height="38" rx="4"/></g>
-      <g text-anchor="middle"><text x="150" y="20">6 rows × 768 numbers</text><text x="150" y="76">Normalise</text><text x="150" y="130" font-weight="600">Attention</text><text x="150" y="183">+</text><text x="150" y="242">Normalise</text><text x="150" y="296" font-weight="600">Feed-forward</text><text x="150" y="349">+</text><text x="150" y="390">same shape</text></g>
+      <g fill="var(--p1)"><rect x="60" y="106" width="180" height="38" rx="4"/><rect x="60" y="272" width="180" height="38" rx="4"/></g>
+      <g text-anchor="middle"><text x="150" y="20">6 rows × 768 numbers</text><text x="150" y="76">Normalise</text><text x="150" y="130" font-weight="600" style="fill:#fff">Attention</text><text x="150" y="183">+</text><text x="150" y="242">Normalise</text><text x="150" y="296" font-weight="600" style="fill:#fff">Feed-forward</text><text x="150" y="349">+</text><text x="150" y="390">same shape</text></g>
       <text class="s" x="302" y="112">shortcut</text><text class="s" x="302" y="278">shortcut</text>
     </svg>
     <figcaption>One block. The red lines are the shortcuts.</figcaption>
@@ -175,7 +211,7 @@ x = x + self.ff(self.norm2(x))</code></pre>In the code: <a href="https://github.
 </section>
 
 <section id="s7">
-  <h3>7. Score every possible word</h3>
+  <h3><span class="n">7</span>Score every possible word</h3>
   <p>After the last block, the model takes the final row, the one for “of”. That row started out meaning just “of”. It now describes what should come after “The baker made a loaf of”.</p>
   <p>The model compares it with the embedding of all 50,257 tokens, using the same multiply-and-add as before. A better match gets a higher score. Softmax then turns the scores into chances that add up to 100%.</p>
   <figure><table><thead><tr><th>Next token</th><th>Score</th><th>Chance</th></tr></thead><tbody id="scores"></tbody></table><figcaption>The top five and one unlikely token. Only the differences between scores matter, so it's fine that they are all negative.</figcaption></figure>
@@ -184,10 +220,12 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
 </section>
 
 <section id="s8">
-  <h3>8. Pick one, then start again</h3>
+  <h3><span class="n">8</span>Pick one, then start again</h3>
   <p>“bread” has the best chance, so it is added to the sentence. To write more, the longer sentence goes back in at step 1, and the model guesses again. That is how a chatbot writes a whole answer: one token at a time.</p>
-  <figure><p class="arith">The baker made a loaf of <b>bread</b><br>The baker made a loaf of bread<b>,</b><br>The baker made a loaf of bread, <b>and</b><br>The baker made a loaf of bread, and <b>the</b></p><figcaption>What the model really writes when it always takes the top choice.</figcaption></figure>
-  <p>Always taking the top choice often gets repetitive. So models usually pick at random, with likelier tokens picked more often. A setting called <b>temperature</b> controls how daring that is. You can change it in the <a href="index.html">live demo</a>, where it's called Randomness.</p>
+  <figure><span class="try">Let the model write, one token at a time</span><p class="written" id="written"></p>
+  <div class="choice"><button type="button" id="write-next">Add the next token</button><button type="button" id="write-reset">Start over</button></div>
+  <table><thead><tr><th>Its top three choices now</th><th>Chance</th></tr></thead><tbody id="write-top"></tbody></table><figcaption>These are the model's real choices, always taking the top one.</figcaption></figure>
+  <p>Always taking the top choice often gets repetitive, as you can see if you keep going. So models usually pick at random, with likelier tokens picked more often. A setting called <b>temperature</b> controls how daring that is. You can change it in the <a href="index.html">live demo</a>, where it's called Randomness.</p>
   <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/generate.py"><code>generate</code></a></div>
   <h4>The whole journey</h4>
   <div class="wide"><table><thead><tr><th>Step</th><th>What we have afterwards</th></tr></thead><tbody>
@@ -195,6 +233,8 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
   </tbody></table></div>
 </section>
 
+</div>
+<div data-part="2">
 <div class="part" id="learning">
   <h2>How it learns</h2>
   <p>The model contains about 124 million numbers that can be adjusted, called <b>weights</b>. They include the embeddings and everything inside the blocks. At first they are random, and the model produces nonsense. Learning means adjusting them.</p>
@@ -223,11 +263,13 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
   <h3>LoRA: finetune with far fewer weights</h3>
   <p>Finetuning normally adjusts all 124 million weights, which is slow and leaves you with a second full-size copy. <b>LoRA</b> leaves the original weights alone and trains a small correction beside them.</p>
   <p>The weights that make queries are a square table of 768 × 768 numbers. LoRA adds two thin tables, 768 × 8 and 8 × 768. Multiplied together, they make a full-size correction that is added to the original. LoRA does the same for the values.</p>
-  <figure><div class="lora"><div class="w">Original<br>589,824 weights<br>frozen</div><div>+</div><div class="a"></div><div>×</div><div class="b"></div></div><figcaption>The two blue tables hold 12,288 numbers, about 2% of the original's.</figcaption></figure>
+  <figure><div class="lora"><div class="w">Original<br>589,824 weights<br>frozen</div><div>+</div><div class="a"></div><div>×</div><div class="b"></div></div><figcaption>The two orange tables hold 12,288 numbers, about 2% of the original's.</figcaption></figure>
   <p>It's like leaving a textbook as it is and adding sticky notes. The spam checker and the instruction follower are two sets of notes for the same book, and the live demo swaps between them.</p>
   <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/lora.py"><code>LoRALinear</code></a></div>
 </section>
 
+</div>
+<div data-part="3">
 <div class="part" id="measures">
   <h2>How well it does</h2>
   <p>Now that the parts are clear, here is what was measured, and what each number means.</p>
@@ -235,6 +277,8 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
 <section>
   <h3>Loss: how surprised the model is</h3>
   <p><b>Loss</b> is the error from the “compare” step. It is 0 if the model was certain of the right word, and grows as that word's chance shrinks. In our sentence, “bread” had a 40% chance, which is a loss of 0.9. A pure guess among all 50,257 tokens would be 10.8.</p>
+  <figure><label class="try" for="surprise">Drag to change the chance given to the right word</label><input type="range" id="surprise" min="-4" max="0" step="0.05" value="-0.4">
+  <div class="pair" style="--c:var(--part)"><span>Chance</span><b id="surprise-chance"></b><span>Loss</span><b id="surprise-loss"></b><span></span><div class="meter" aria-hidden="true"><i id="surprise-bar"></i></div></div><p class="tip" id="surprise-note" aria-live="polite" style="margin-top:8px;color:var(--ink)"></p></figure>
   <p>This chart shows the model learning from random weights, on one short story:</p>
   <figure><svg id="loss" role="img" aria-label="Line chart. Loss on the story falls from 9.8 to 0.4 over 85 steps. Loss on unseen text falls from 10.0 to about 6.1 by step 55, then rises to 6.5."></svg><p class="tip" id="loss-tip">Point at the chart to read values.</p></figure>
   <p>Blue is text it trained on, and red is a part it never saw. Blue keeps falling, but red stops improving around 6.1 and then rises. The model is memorising the story, not learning English. This is called <b>overfitting</b>, and it's why real training needs huge amounts of text.</p>
@@ -249,7 +293,7 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
 <section>
   <h3>Accuracy: does the spam checker work?</h3>
   <p><b>Accuracy</b> is the share of messages it sorts correctly. It has to be measured on messages the model never trained on, or it could just remember them. The checker trained with LoRA got 256 of 258 right, or 99.2%.</p>
-  <figure><table><thead><tr><th>The message was</th><th>It said spam</th><th>It said not spam</th></tr></thead><tbody><tr><td>Spam</td><td><b>142</b></td><td>1 missed</td></tr><tr><td>Normal</td><td>1 false alarm</td><td><b>114</b></td></tr></tbody></table></figure>
+  <figure><table><thead><tr><th>The message was</th><th>It said spam</th><th>It said not spam</th></tr></thead><tbody><tr><td>Spam</td><td><b class="inline" style="--c:var(--w5)">142 right</b></td><td>1 missed</td></tr><tr><td>Normal</td><td>1 false alarm</td><td><b class="inline" style="--c:var(--w5)">114 right</b></td></tr></tbody></table></figure>
   <p>It still has a weakness. In this dataset, 94% of spam messages contain a digit, so the model leans on numbers. It can flag a real one-time password, and miss short spam that has no number.</p>
   <p>Spammers also disguise words. Training on some disguised messages helped, even with tricks that weren't in the training. The price was more false alarms on ordinary messages: about 2.5% instead of 1.2%. The live demo uses this second version.</p>
   <figure><div class="wide fit"><table><thead><tr><th>Spam caught, out of 143</th><th>Standard</th><th>Trained on disguises</th></tr></thead><tbody><tr><td>Not disguised</td><td>142</td><td>143</td></tr><tr><td>fr33</td><td>143</td><td>140</td></tr><tr><td>f r e e</td><td>122</td><td>140</td></tr><tr><td>f.r.e.e (not trained on)</td><td>133</td><td>140</td></tr><tr><td>Lookalike letters (not trained on)</td><td>130</td><td>137</td></tr></tbody></table></div><figcaption>The standard version catches all the “fr33” spam, but it also flags 43 of 115 normal messages written that way. The second version flags 7.</figcaption></figure>
@@ -266,13 +310,14 @@ return self.out_head(x)</code></pre>In the code: <a href="https://github.com/sni
   <figure id="answers"></figure>
   <p>It learned how to answer, but not more facts. Only 4 of 107 answers matched the reference word for word, and several sound right but are wrong. That's normal for a model this small.</p>
 </section>
+</div>
 </main>
 </div>
 <footer class="band">
   <p><a href="index.html">Live demo</a> · <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch">Code on GitHub</a></p>
   <p>The implementation follows Sebastian Raschka's book <i>Build a Large Language Model (From Scratch)</i>. The weights are OpenAI's GPT-2, 124M version.</p>
 </footer>
-<script type="application/json" id="data">{"words": ["The", "baker", "made", "a", "loaf", "of"], "ids": [464, 46412, 925, 257, 40134, 286], "embeddings": [[-0.07, -0.02, 0.06, 0], [0.15, -0.01, 0.06, 0], [0.05, 0.06, 0.06, -0.03], [-0.05, 0.01, 0.05, -0.04], [-0.11, -0.04, 0.06, -0.09], [-0.06, 0.02, 0.03, -0.07]], "attention": [[[-0.05, 1.0]], [[2.14, 0.775], [0.9, 0.225]], [[-0.11, 0.376], [0.3, 0.565], [-1.97, 0.059]], [[-0.79, 0.301], [-0.21, 0.539], [-1.6, 0.135], [-3.27, 0.025]], [[1.48, 0.398], [1.47, 0.394], [-0.68, 0.046], [0.09, 0.099], [-0.36, 0.063]], [[-1.15, 0.185], [-0.58, 0.328], [-1.97, 0.082], [-2.96, 0.03], [-0.5, 0.356], [-3.44, 0.019]]], "scores": [["bread", -79.74, 0.404], ["butter", -82.68, 0.021], ["dough", -82.95, 0.016], ["cake", -83.19, 0.013], ["the", -83.23, 0.012], ["stone", -89.42, 2.5e-05]], "layers": [["the", 0.469], ["the", 0.606], ["the", 0.51], ["course", 0.299], ["the", 0.113], ["bread", 0.209], ["bread", 0.443], ["bread", 0.378], ["bread", 0.857], ["bread", 0.937], ["bread", 0.834], ["bread", 0.404]], "loss": [[0, 9.781, 9.951], [5, 8.111, 8.339], [10, 6.661, 7.044], [15, 5.961, 6.604], [20, 5.726, 6.617], [25, 5.201, 6.33], [30, 4.417, 6.281], [35, 4.069, 6.227], [40, 3.732, 6.149], [45, 2.85, 6.156], [50, 2.427, 6.144], [55, 2.104, 6.138], [60, 1.882, 6.235], [65, 1.32, 6.251], [70, 0.985, 6.262], [75, 0.717, 6.336], [80, 0.541, 6.476], [85, 0.391, 6.504]], "answers": [{"instruction": "Convert 2 liters to milliliters.", "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response", "after": "2 liters is approximately 1 liter.", "output": "2 liters is 2000 milliliters."}, {"instruction": "Name the composer of the Brandenburg Concertos.", "before": "Name the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concert", "after": "The composer of the Brandenburg Concertos is Wolfgang Schiller.", "output": "The composer of the Brandenburg Concertos is Johann Sebastian Bach."}, {"instruction": "What is the capital of Australia?", "before": "The capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of", "after": "The capital of Australia is Canberra.", "output": "The capital of Australia is Canberra."}]}</script>
+<script type="application/json" id="data">{"words": ["The", "baker", "made", "a", "loaf", "of"], "ids": [464, 46412, 925, 257, 40134, 286], "embeddings": [[-0.07, -0.02, 0.06, 0], [0.15, -0.01, 0.06, 0], [0.05, 0.06, 0.06, -0.03], [-0.05, 0.01, 0.05, -0.04], [-0.11, -0.04, 0.06, -0.09], [-0.06, 0.02, 0.03, -0.07]], "attention": [[[-0.05, 1.0]], [[2.14, 0.775], [0.9, 0.225]], [[-0.11, 0.376], [0.3, 0.565], [-1.97, 0.059]], [[-0.79, 0.301], [-0.21, 0.539], [-1.6, 0.135], [-3.27, 0.025]], [[1.48, 0.398], [1.47, 0.394], [-0.68, 0.046], [0.09, 0.099], [-0.36, 0.063]], [[-1.15, 0.185], [-0.58, 0.328], [-1.97, 0.082], [-2.96, 0.03], [-0.5, 0.356], [-3.44, 0.019]]], "scores": [["bread", -79.74, 0.404], ["butter", -82.68, 0.021], ["dough", -82.95, 0.016], ["cake", -83.19, 0.013], ["the", -83.23, 0.012], ["stone", -89.42, 2.5e-05]], "layers": [["the", 0.469], ["the", 0.606], ["the", 0.51], ["course", 0.299], ["the", 0.113], ["bread", 0.209], ["bread", 0.443], ["bread", 0.378], ["bread", 0.857], ["bread", 0.937], ["bread", 0.834], ["bread", 0.404]], "loss": [[0, 9.781, 9.951], [5, 8.111, 8.339], [10, 6.661, 7.044], [15, 5.961, 6.604], [20, 5.726, 6.617], [25, 5.201, 6.33], [30, 4.417, 6.281], [35, 4.069, 6.227], [40, 3.732, 6.149], [45, 2.85, 6.156], [50, 2.427, 6.144], [55, 2.104, 6.138], [60, 1.882, 6.235], [65, 1.32, 6.251], [70, 0.985, 6.262], [75, 0.717, 6.336], [80, 0.541, 6.476], [85, 0.391, 6.504]], "answers": [{"instruction": "Convert 2 liters to milliliters.", "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response", "after": "2 liters is approximately 1 liter.", "output": "2 liters is 2000 milliliters."}, {"instruction": "Name the composer of the Brandenburg Concertos.", "before": "Name the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concert", "after": "The composer of the Brandenburg Concertos is Wolfgang Schiller.", "output": "The composer of the Brandenburg Concertos is Johann Sebastian Bach."}, {"instruction": "What is the capital of Australia?", "before": "The capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of", "after": "The capital of Australia is Canberra.", "output": "The capital of Australia is Canberra."}], "map": {"words": [{"word": "baker", "group": 0, "x": 0.088, "y": 0.02, "near": [[1, 0.5], [2, 0.48]]}, {"word": "chef", "group": 0, "x": 0.0, "y": 0.0, "near": [[0, 0.5], [3, 0.35]]}, {"word": "bread", "group": 0, "x": 0.122, "y": 0.165, "near": [[0, 0.48], [3, 0.44]]}, {"word": "cake", "group": 0, "x": 0.122, "y": 0.128, "near": [[2, 0.44], [0, 0.44]]}, {"word": "dog", "group": 1, "x": 0.146, "y": 0.43, "near": [[5, 0.55], [6, 0.51]]}, {"word": "cat", "group": 1, "x": 0.119, "y": 0.49, "near": [[4, 0.55], [7, 0.44]]}, {"word": "horse", "group": 1, "x": 0.19, "y": 0.434, "near": [[4, 0.51], [7, 0.48]]}, {"word": "rabbit", "group": 1, "x": 0.099, "y": 0.443, "near": [[6, 0.48], [4, 0.44]]}, {"word": "Monday", "group": 2, "x": 1.0, "y": 0.232, "near": [[9, 0.89], [10, 0.82]]}, {"word": "Tuesday", "group": 2, "x": 0.994, "y": 0.244, "near": [[8, 0.89], [10, 0.82]]}, {"word": "Friday", "group": 2, "x": 0.973, "y": 0.23, "near": [[9, 0.82], [8, 0.82]]}, {"word": "Paris", "group": 3, "x": 0.367, "y": 0.382, "near": [[12, 0.58], [13, 0.53]]}, {"word": "London", "group": 3, "x": 0.425, "y": 0.475, "near": [[11, 0.58], [13, 0.55]]}, {"word": "Berlin", "group": 3, "x": 0.424, "y": 0.414, "near": [[12, 0.55], [11, 0.53]]}, {"word": "red", "group": 4, "x": 0.168, "y": 1.0, "near": [[15, 0.64], [16, 0.6]]}, {"word": "blue", "group": 4, "x": 0.211, "y": 0.965, "near": [[16, 0.65], [14, 0.64]]}, {"word": "green", "group": 4, "x": 0.213, "y": 0.958, "near": [[15, 0.65], [14, 0.6]]}]}, "places": [[-0.02, -0.2, 0], [0.02, -0.05, -0.09], [0, -0.08, 0.05], [0, -0.07, 0.11], [0.01, -0.03, 0.13], [0.01, -0.03, 0.13]], "steps": [[[" bread", 0.404], [" butter", 0.021], [" dough", 0.016]], [[",", 0.133], [" and", 0.109], [" with", 0.109]], [[" and", 0.211], [" which", 0.11], [" but", 0.075]], [[" the", 0.093], [" then", 0.07], [" I", 0.063]], [[" baker", 0.088], [" bread", 0.049], [" other", 0.019]], [[" made", 0.179], ["'s", 0.065], [" said", 0.034]], [[" a", 0.522], [" another", 0.062], [" the", 0.046]], [[" loaf", 0.325], [" cake", 0.025], [" cup", 0.019]], [[" of", 0.953], [" with", 0.011], [" that", 0.002]], [[" bread", 0.489], [" butter", 0.083], [" flour", 0.031]], [[".", 0.361], [",", 0.18], [" with", 0.062]]]}</script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
@@ -280,30 +325,172 @@ const D = JSON.parse($("data").textContent);
 const el = (tag, text, className) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (className) e.className = className; return e; };
 const percent = (p) => (p < 0.001 ? "<0.1%" : (100 * p).toFixed(1) + "%");
 const number = (n) => n.toFixed(2).replace("-", "−");
-const row = (cells, share) => {
+const colour = (word) => { const i = D.words.indexOf(word); return word === "bread" ? "var(--bread)" : i < 0 ? "var(--soft)" : `var(--w${i})`; };
+const press = (group, chosen) => { for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", b === chosen); };
+const button = (text, onclick) => { const b = el("button", text); b.type = "button"; b.onclick = () => onclick(b); return b; };
+const chip = (text, c) => { const e = el("div", text, "tok"); e.style.setProperty("--c", c); return e; };
+const draw = (svg, tag, attributes, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attributes) e.setAttribute(k, attributes[k]); if (text !== undefined) e.textContent = text; svg.append(e); return e; };
+const row = (cells, share, c = "var(--slate)") => {
   const tr = el("tr"), td = el("td"), bar = el("div", undefined, "bar"), fill = el("i");
   fill.style.setProperty("--p", share);
+  fill.style.background = c;
   bar.append(fill, el("span", percent(share)));
   td.append(bar);
   tr.append(...cells.map((c) => el("td", c)), td);
   return tr;
 };
 
+// The opening question
+const guesses = { bread: "You and the model agree. It gave “bread” a 40.4% chance, far ahead of everything else.", butter: "The model's second choice, at 2.1%. Its favourite was “bread”, at 40.4%.", dough: "The model's third choice, at 1.6%. Its favourite was “bread”, at 40.4%.", stone: "Bold! The model gave “stone” less than 0.1%. Its favourite was “bread”, at 40.4%." };
+for (const word in guesses) $("options").append(button(word, (b) => { press($("options"), b); $("blank").textContent = word; $("quiz-note").textContent = guesses[word] + " Read on to see how it decides."; }));
+
+// Step 1: the reader's own text. The tokenizer is only downloaded when this comes into view
+let tokenizer;
+async function cut() {
+  const text = $("own-text").value;
+  try {
+    tokenizer ??= await import("https://cdn.jsdelivr.net/npm/gpt-tokenizer@4.1.2/esm/encoding/r50k_base.js");
+  } catch {
+    $("own-note").textContent = "The tokenizer couldn't be downloaded. Check your connection and reload the page.";
+    return;
+  }
+  if (text !== $("own-text").value) return;
+  const ids = tokenizer.encode(text, { disallowedSpecial: new Set() });
+  $("own-pieces").replaceChildren(...ids.map((id, i) => {
+    const piece = chip(tokenizer.decode([id]).trim() || "space", `var(--w${i % 6})`);
+    piece.append(el("small", id));
+    return piece;
+  }));
+  $("own-note").textContent = `${ids.length} ${ids.length === 1 ? "token" : "tokens"}. The colours here only separate the pieces. A � is part of a character that needs several tokens.`;
+}
+$("own-text").oninput = cut;
+new IntersectionObserver(([entry], observer) => { if (entry.isIntersecting) { observer.disconnect(); cut(); } }, { rootMargin: "400px" }).observe($("own-text"));
+
+// Step 2: the word map
+const GROUPS = ["--w1", "--w0", "--bread", "--w2", "--w4"];
+let picked = 0;
+function drawMap() {
+  const svg = $("words-map"), W = svg.clientWidth, H = 340, spots = D.map.words;
+  if (!W) return;
+  svg.replaceChildren();
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const at = spots.map(({ x, y }) => ({ x: 42 + x * (W - 84), y: 24 + y * (H - 48) }));
+  // Push overlapping labels apart
+  const wide = (i) => spots[i].word.length * 4.3 + 12;
+  for (let round = 0; round < 200; round++) for (let i = 0; i < at.length; i++) for (let j = 0; j < i; j++) {
+    const a = at[i], b = at[j], dx = wide(i) + wide(j) - Math.abs(a.x - b.x), dy = 32 - Math.abs(a.y - b.y);
+    if (dx <= 0 || dy <= 0) continue;
+    const axis = dy < dx ? "y" : "x", push = Math.min(dx, dy) / 2, sign = a[axis] >= b[axis] ? 1 : -1;
+    a[axis] += sign * push; b[axis] -= sign * push;
+    for (const [p, k] of [[a, i], [b, j]]) { p.x = Math.min(W - wide(k) - 2, Math.max(wide(k) + 2, p.x)); p.y = Math.min(H - 17, Math.max(17, p.y)); }
+  }
+  const near = spots[picked].near;
+  for (const [i] of near) draw(svg, "line", { x1: at[picked].x, y1: at[picked].y, x2: at[i].x, y2: at[i].y, stroke: "var(--ink)", "stroke-width": 2 });
+  spots.forEach(({ word, group }, i) => {
+    const on = i === picked || near.some(([n]) => n === i), c = `var(${GROUPS[group]})`;
+    const g = draw(svg, "g", { tabindex: 0, role: "button", "aria-pressed": i === picked, "aria-label": word });
+    const box = draw(g, "rect", { x: at[i].x - wide(i), y: at[i].y - 14, width: 2 * wide(i), height: 28, rx: 4, stroke: i === picked ? "var(--ink)" : c, "stroke-width": i === picked ? 3 : 2 });
+    box.style.fill = `color-mix(in srgb, ${c} ${on ? 38 : 14}%, var(--bg))`;
+    draw(g, "text", { x: at[i].x, y: at[i].y + 5, "text-anchor": "middle" }, word);
+    const pick = () => { picked = i; drawMap(); };
+    g.onclick = pick;
+    g.onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); pick(); svg.querySelectorAll("g")[i].focus(); } };
+  });
+  $("map-note").textContent = `Closest to “${spots[picked].word}” on this map: ${near.map(([i]) => `“${spots[i].word}”`).join(", ")}.`;
+}
+new ResizeObserver(drawMap).observe($("words-map"));
+
+// Step 3: the same word in different places
+const BAKER = [0.1461, -0.0103, 0.0621];
+["1st", "2nd", "3rd", "4th", "5th", "6th"].forEach((name, i) => {
+  const b = button(name, (b) => {
+    press($("places"), b);
+    const line = (label, list, bold) => { const tr = el("tr"), td = el("td"), n = el("td", undefined, "nums"), text = list.map((v) => number(v).padStart(5, "\u00a0")).join(", ") + ", …"; td.append(bold ? el("b", label) : label); n.append(bold ? el("b", text) : text); tr.append(td, n); return tr; };
+    $("place-sum").replaceChildren(line("“baker”", BAKER), line(`+ ${name} place`, D.places[i]), line(`= “baker” in ${name} place`, BAKER.map((v, k) => v + D.places[i][k]), true));
+  });
+  $("places").append(b);
+  if (i === 1) b.click();
+});
+
+// Step 5: GELU, the same formula as in the code
+$("gelu").oninput = () => {
+  const x = Number($("gelu").value), out = 0.5 * x * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (x + 0.044715 * x ** 3)));
+  $("gelu-in").textContent = number(x);
+  $("gelu-out").textContent = number(out).replace("−0.00", "0.00");
+  $("gelu-note").textContent = x > 1 ? "A strong reaction passes almost unchanged." : x > 0 ? "A weak reaction gets quieter." : x === 0 ? "No reaction, so nothing comes out." : "A negative reaction is pushed close to zero.";
+};
+$("gelu").oninput();
+
+// Step 8: writing token by token
+let written = 0;
+function drawWritten() {
+  const step = D.steps[written], done = written === D.steps.length - 1;
+  $("written").replaceChildren("The baker made a loaf of", ...D.steps.slice(0, written).map(([[token]], i) => {
+    const e = el("span", token.trim(), i === written - 1 ? "inline" : undefined);
+    if (i === written - 1) e.style.setProperty("--c", "var(--bread)");
+    const all = document.createDocumentFragment();
+    all.append(token.startsWith(" ") ? " " : "", e);
+    return all;
+  }));
+  $("write-top").replaceChildren(...step.map(([token, chance], i) => row([token.trim()], chance, i ? "var(--slate)" : "var(--bread)")));
+  $("write-next").disabled = done;
+  $("write-next").textContent = done ? "That's the end of this example" : `Add “${step[0][0].trim()}”`;
+}
+$("write-next").onclick = () => { written++; drawWritten(); };
+$("write-reset").onclick = () => { written = 0; drawWritten(); };
+drawWritten();
+
+// Loss, from the chance of the right word
+$("surprise").oninput = () => {
+  const p = 10 ** Number($("surprise").value), loss = -Math.log(p);
+  $("surprise-chance").textContent = p < 0.001 ? (100 * p).toFixed(2) + "%" : percent(p);
+  $("surprise-loss").textContent = Math.abs(loss).toFixed(2);
+  $("surprise-bar").style.width = (100 * loss) / 9.3 + "%";
+  $("surprise-note").textContent = p > 0.9 ? "The model expected this word. Almost no error." : p > 0.2 ? "A good guess, with some doubt." : p > 0.01 ? "The right word was only one of many options." : "The model was taken by surprise. A big error, so a big correction.";
+};
+$("surprise").oninput();
+
 // Steps 1 and 2
 D.words.forEach((word, i) => {
-  const piece = el("div", word);
+  const piece = chip(word, colour(word));
   piece.append(el("small", D.ids[i]));
   $("pieces").append(piece);
   const tr = el("tr"), [a, b, c, last] = D.embeddings[i].map((n) => number(n).padStart(5, "\u00a0"));
-  tr.append(el("td", word), el("td", `${a}, ${b}, ${c}, … ${last}`, "nums"));
+  const name = el("td"), mark = el("span", word, "inline");
+  mark.style.setProperty("--c", colour(word));
+  name.append(mark);
+  tr.append(name, el("td", `${a}, ${b}, ${c}, … ${last}`, "nums"));
   $("embeddings").append(tr);
 });
 
 // Step 4: where each word looks
+let looking = D.words.length - 1;
+function drawArcs() {
+  const svg = $("arcs"), W = svg.clientWidth, H = 96;
+  if (!W) return;
+  svg.replaceChildren();
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x = (i) => (W / 6) * (i + 0.5);
+  D.attention[looking].forEach(([, share], i) => {
+    const stroke = { stroke: colour(D.words[i]), "stroke-width": 1 + share * 16 };
+    const d = i === looking ? `M${x(i) - 9} ${H}C${x(i) - 22} ${H - 46} ${x(i) + 22} ${H - 46} ${x(i) + 9} ${H}` : `M${x(looking)} ${H}C${x(looking)} ${H - 30 - (looking - i) * 18} ${x(i)} ${H - 30 - (looking - i) * 18} ${x(i)} ${H}`;
+    draw(svg, "path", { d, ...stroke });
+  });
+}
+new ResizeObserver(drawArcs).observe($("arcs"));
 function look(from) {
-  [...$("att-words").children].forEach((b, i) => b.setAttribute("aria-pressed", i === from));
+  looking = from;
+  press($("att-words"), $("att-words").children[from]);
+  drawArcs();
+  $("mix-title").textContent = `What “${D.words[from]}” takes in, as a mix of the words it can see:`;
+  $("mix").replaceChildren(...D.attention[from].map(([, share], i) => {
+    const part = el("div", share > 0.13 ? D.words[i] : "");
+    part.style.setProperty("--c", colour(D.words[i]));
+    part.style.flex = `${share} 1 0`;
+    return part;
+  }));
   $("att").replaceChildren(...D.words.map((word, i) => {
-    if (i <= from) return row([word, number(D.attention[from][i][0])], D.attention[from][i][1]);
+    if (i <= from) return row([word, number(D.attention[from][i][0])], D.attention[from][i][1], colour(word));
     const tr = el("tr", undefined, "later"), td = el("td", "hidden, it comes later");
     td.colSpan = 2;
     tr.append(el("td", word), td);
@@ -311,16 +498,16 @@ function look(from) {
   }));
 }
 D.words.forEach((word, i) => {
-  const b = el("button", word);
-  b.type = "button";
-  b.onclick = () => look(i);
+  const b = button(word, () => look(i));
+  b.className = "tok";
+  b.style.setProperty("--c", colour(word));
   $("att-words").append(b);
 });
 look(D.words.length - 1);
 
 // Step 7 and the guess after each block
-$("scores").append(...D.scores.map(([word, score, chance]) => row([word, number(score)], chance)));
-$("lens").append(...D.layers.map(([word, chance], i) => row([i + 1, word], chance)));
+$("scores").append(...D.scores.map(([word, score, chance]) => row([word, number(score)], chance, word === "bread" ? "var(--bread)" : undefined)));
+$("lens").append(...D.layers.map(([word, chance], i) => row([i + 1, word], chance, word === "bread" ? "var(--bread)" : undefined)));
 
 // Before and after finetuning
 for (const { instruction, before, after, output } of D.answers) {
@@ -336,7 +523,7 @@ for (const { instruction, before, after, output } of D.answers) {
 
 // Loss chart
 const svg = $("loss");
-const add = (tag, attributes, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attributes) e.setAttribute(k, attributes[k]); if (text !== undefined) e.textContent = text; svg.append(e); return e; };
+const add = (...parts) => draw(svg, ...parts);
 let cursor, x;
 function drawLoss() {
   const W = svg.clientWidth, H = 280, left = 28, right = 82, top = 12, bottom = 40;
@@ -370,6 +557,8 @@ const targets = links.map((a) => document.querySelector(a.hash)).sort((a, b) => 
 function mark() {
   const now = targets.findLast((t) => t.getBoundingClientRect().top < innerHeight * 0.35);
   for (const a of links) now && a.hash === "#" + now.id ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current");
+  // Steps already read stay tinted on the map
+  links.forEach((a) => a.classList.toggle("done", /^#s/.test(a.hash) && !a.ariaCurrent && targets.indexOf(document.querySelector(a.hash)) < targets.indexOf(now)));
 }
 addEventListener("scroll", mark, { passive: true });
 mark();
