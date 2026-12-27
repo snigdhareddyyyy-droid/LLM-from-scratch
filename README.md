@@ -29,6 +29,8 @@ The project starts from Sebastian Raschka's book *Build a Large Language Model
   copes with disguises such as "fr33" and "f r e e", including tricks it never
   trained on ([`explain.py`](llm_scratch/explain.py),
   [`disguise.py`](llm_scratch/disguise.py)).
+- **A KV cache from scratch**, which makes generation up to 7.9 times faster in the
+  test below without changing the text ([`LayerCache`](llm_scratch/model.py)).
 - **A demo with no server.** One 8-bit model takes the LoRA weights as inputs, so
   a single download serves GPT-2, the spam checker and the instruction follower
   ([`export_browser.py`](scripts/export_browser.py)).
@@ -113,6 +115,23 @@ LoRA, 913 training examples, about 5 minutes, tested on 107 held-out instruction
 It learns to answer in the right form, where the original mostly repeats the
 question.
 
+### Speed: with and without the KV cache
+
+Without a cache, the model rereads the whole text for every new token. With one, it
+keeps each earlier token's keys and values and reads only the new token:
+
+| New tokens | Without | With | Speed-up |
+|---|---|---|---|
+| 25 | 1.24 s | 0.54 s | 2.3× |
+| 50 | 2.65 s | 0.99 s | 2.7× |
+| 100 | 6.91 s | 1.98 s | 3.5× |
+| 200 | 19.7 s | 4.19 s | 4.7× |
+| 400 | 69.2 s | 8.72 s | 7.9× |
+
+The text was identical each time. Beyond 1,024 tokens, the model's limit, the cache
+stops helping: the oldest token is dropped, every position shifts, and the text has
+to be reread.
+
 ### Known limits
 
 - Facts and arithmetic are often wrong. This is a small model from 2019.
@@ -149,6 +168,7 @@ python -m pytest
 | To | Run |
 |---|---|
 | Generate text (downloads 550 MB once) | `python -m scripts.generate "Every effort moves you" --temperature 0.8 --top-k 40` |
+| Time generation with and without the cache | `python -m scripts.time_generation` |
 | See the guess after each layer | `python -m scripts.inspect_text "The Eiffel Tower is in the city of"` |
 | Train the spam checker | `python -m scripts.train_spam --method lora` (or `full`, `last_block`) |
 | Train the version in the demo | `python -m scripts.train_spam --method lora --disguise --vary` |
