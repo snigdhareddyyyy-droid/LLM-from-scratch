@@ -19,6 +19,7 @@ from llm_scratch.spam import (
     METHODS, balanced_split, evaluate_classifier, load_messages, make_loader, prepare_classifier,
     save_classifier, train_classifier,
 )
+from llm_scratch.vary import Varier
 
 
 def peak_memory_megabytes():
@@ -48,10 +49,12 @@ def main():
     parser.add_argument("--seed", type=int, default=123)
     parser.add_argument("--disguise", action="store_true",
                         help="disguise half the training messages, of both kinds, differently each epoch")
-    parser.add_argument("--results", help="default: results/spam_<method>[_disguise].json")
-    parser.add_argument("--weights", help="default: checkpoints/spam_<method>[_disguise].pth")
+    parser.add_argument("--vary", action="store_true",
+                        help="vary the length and numbers of half the training messages")
+    parser.add_argument("--results", help="default: results/spam_<method>[_disguise][_vary].json")
+    parser.add_argument("--weights", help="default: checkpoints/spam_<method>[_disguise][_vary].pth")
     args = parser.parse_args()
-    name = f"spam_{args.method}" + ("_disguise" if args.disguise else "")
+    name = f"spam_{args.method}" + ("_disguise" if args.disguise else "") + ("_vary" if args.vary else "")
     if args.lr is None:
         # LoRA's correction starts at zero and needs larger steps to grow
         args.lr = 5e-4 if args.method == "lora" else 5e-5
@@ -67,7 +70,12 @@ def main():
     model = prepare_classifier(load_gpt2(drop_rate=0.0), args.method, args.rank, args.alpha).to(device)
     torch.manual_seed(args.seed)  # so every method sees the messages in the same order
     rng = random.Random(args.seed)
-    change = (lambda text: randomly_disguise(text, rng=rng)) if args.disguise else None
+    varier = Varier(train, rng=rng)
+
+    def change(text, label):
+        text = varier(text, label) if args.vary else text
+        return randomly_disguise(text, rng=rng) if args.disguise else text
+
     start = time.time()
     history = train_classifier(
         model, loader(train, True, change), loader(val), device, args.epochs, args.lr
@@ -78,6 +86,7 @@ def main():
     results = {
         "method": args.method,
         "disguises_trained_on": list(TRAINED) if args.disguise else [],
+        "varied_length_and_numbers": args.vary,
         "learning_rate": args.lr,
         "trained_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
         "epochs": args.epochs, "seed": args.seed, "device": str(device),

@@ -13,7 +13,7 @@ const MODES = {
   },
   spam: {
     label: "Message", go: "Check it", adapter: "spam",
-    examples: ["Congratulations! Claim your free $1000 prize now", "Are we still on for dinner tonight?", "WINNER!! Text CLAIM to 87121 to get your fr33 c45h pr1z3 today", "Y0u h4ve w0n a fr33 pr1ze, c4ll n0w"],
+    examples: ["Congratulations! Claim your free $1000 prize now", "Are we still on for dinner tonight?", "You have won a free prize, call now", "WINNER!! Text CLAIM to 87121 to get your fr33 c45h pr1z3 today", "Y0u h4ve w0n a fr33 pr1ze, c4ll n0w"],
   },
 };
 
