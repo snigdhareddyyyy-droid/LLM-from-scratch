@@ -6,6 +6,28 @@ import torch
 import torch.nn as nn
 
 
+class LayerCache:
+    """The keys and values one attention layer has already worked out.
+
+    Each new token is compared with every earlier token's key, and those never
+    change. Keeping them means only the new token has to go through the model.
+    """
+
+    def __init__(self):
+        self.keys = self.values = None
+
+    def __len__(self):
+        return 0 if self.keys is None else self.keys.shape[2]
+
+    def extend(self, keys, values):
+        """Add the new tokens and return the keys and values of all tokens."""
+        if self.keys is not None:
+            keys = torch.cat((self.keys, keys), dim=2)
+            values = torch.cat((self.values, values), dim=2)
+        self.keys, self.values = keys, values
+        return keys, values
+
+
 class MultiHeadAttention(nn.Module):
     """Causal self-attention with all heads computed in parallel."""
 
@@ -26,8 +48,9 @@ class MultiHeadAttention(nn.Module):
             "mask", torch.triu(torch.ones(context_length, context_length), diagonal=1)
         )
 
-    def forward(self, x):
+    def forward(self, x, cache=None):
         b, num_tokens, _ = x.shape
+        seen = 0 if cache is None else len(cache)
 
         # (b, num_tokens, d_out) -> (b, num_heads, num_tokens, head_dim)
         def split_heads(t):
@@ -36,9 +59,11 @@ class MultiHeadAttention(nn.Module):
         queries = split_heads(self.W_query(x))
         keys = split_heads(self.W_key(x))
         values = split_heads(self.W_value(x))
+        if cache is not None:
+            keys, values = cache.extend(keys, values)
 
         attn_scores = queries @ keys.transpose(2, 3)
-        mask = self.mask.bool()[:num_tokens, :num_tokens]
+        mask = self.mask.bool()[seen : seen + num_tokens, : seen + num_tokens]
         attn_scores = attn_scores.masked_fill(mask, -torch.inf)
         attn_weights = torch.softmax(attn_scores / self.head_dim**0.5, dim=-1)
         attn_weights = self.dropout(attn_weights)
@@ -98,9 +123,9 @@ class TransformerBlock(nn.Module):
         self.norm2 = LayerNorm(cfg["emb_dim"])
         self.drop_shortcut = nn.Dropout(cfg["drop_rate"])
 
-    def forward(self, x):
+    def forward(self, x, cache=None):
         # Shortcut connections keep gradients from vanishing in deep networks
-        x = x + self.drop_shortcut(self.att(self.norm1(x)))
+        x = x + self.drop_shortcut(self.att(self.norm1(x), cache))
         x = x + self.drop_shortcut(self.ff(self.norm2(x)))
         return x
 
@@ -119,8 +144,14 @@ class GPTModel(nn.Module):
         self.final_norm = LayerNorm(cfg["emb_dim"])
         self.out_head = nn.Linear(cfg["emb_dim"], cfg["vocab_size"], bias=False)
 
-    def forward(self, in_idx):
-        positions = torch.arange(in_idx.shape[1], device=in_idx.device)
+    def new_cache(self):
+        return [LayerCache() for _ in self.trf_blocks]
+
+    def forward(self, in_idx, cache=None):
+        """With a cache, in_idx holds only the tokens that the cache hasn't seen."""
+        seen = 0 if cache is None else len(cache[0])
+        positions = torch.arange(seen, seen + in_idx.shape[1], device=in_idx.device)
         x = self.drop_emb(self.tok_emb(in_idx) + self.pos_emb(positions))
-        x = self.final_norm(self.trf_blocks(x))
-        return self.out_head(x)
+        for block, layer_cache in zip(self.trf_blocks, cache or [None] * len(self.trf_blocks)):
+            x = block(x, layer_cache)
+        return self.out_head(self.final_norm(x))
