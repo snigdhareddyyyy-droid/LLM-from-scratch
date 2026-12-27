@@ -4,293 +4,342 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How a language model works</title>
-<meta name="description" content="Transformers, attention, training, finetuning and LoRA, explained with real numbers from a GPT model built from scratch.">
+<meta name="description" content="A beginner's walk through a GPT model: one sentence followed from input to output, then how the model learns, then how well it does.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
 :root{--train:light-dark(#1d76a8,#3f9fd6);--val:light-dark(#c90d06,#e8564a)}
-html{scroll-padding-top:16px}
-nav{display:flex;gap:4px 22px;flex-wrap:wrap;margin-top:20px;font-size:15px}nav a{display:inline-block;padding:8px 0}
-.tint{background:var(--panel)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 64px;align-items:start}
-@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
-.code{font-size:14px;color:var(--soft)}code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
-.said{line-height:2.2;font-size:19px;margin:14px 0}
-.said span{padding:4px 1px;margin:0 1px;border-radius:2px;white-space:pre-wrap;background:color-mix(in srgb,var(--slate) calc(var(--w,0)*75%),transparent)}
-.said b{border-bottom:3px solid var(--red);font-weight:600;padding:4px 2px}
-#heads{display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));gap:2px;max-width:500px;font-size:13px;color:var(--soft)}
-#heads span{display:grid;place-items:center;min-width:18px}
-#heads button{min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:2px;background:color-mix(in srgb,var(--slate) calc(6% + var(--v)*94%),var(--bg))}
-#heads button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:0}
-.pieces{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.pieces div{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 10px;font-weight:600}.pieces small{display:block;font-weight:400;color:var(--soft)}
-.flow{list-style:none;margin:0;padding:0;max-width:460px}.flow li{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:10px 14px;margin-bottom:22px;position:relative}
-.flow li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-16px;border:7px solid transparent;border-top-color:var(--soft);border-bottom:0}
-.flow .block{background:color-mix(in srgb,var(--slate) 16%,var(--bg));border-color:var(--slate)}.flow small{display:block;color:var(--soft);font-size:14px}
-svg{width:100%;height:300px;display:block}svg text{fill:var(--soft);font-size:13px}.grid{stroke:var(--line)}
-.choice{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.choice button[aria-pressed=true]{background:var(--button);color:var(--button-ink);border-color:var(--button)}
-.tip{min-height:24px;font-size:14px;color:var(--soft)}
-.lora{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0}.lora div{display:grid;place-items:center;text-align:center;font-size:14px}
-.lora .w{width:170px;height:170px;border:1px solid var(--line);background:var(--bg)}.lora .a{height:170px;background:var(--slate)}.lora .b{width:170px;background:var(--slate)}
-.wide{overflow-x:auto}.wide table{min-width:450px;font-size:14px}td.pre{white-space:pre-wrap}
-.answer{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 32px}@media(max-width:700px){.answer{grid-template-columns:minmax(0,1fr)}}.answer h3{grid-column:1/-1}.answer p{margin:0;overflow-wrap:anywhere}.answer small{display:block;color:var(--soft);font-size:14px}
+html{scroll-padding-top:20px}
+body{font-size:17px;line-height:1.65}
+header p{font-size:19px}
+.page{display:grid;grid-template-columns:250px minmax(0,720px);gap:0 clamp(40px,7vw,110px);align-items:start}
+#map{position:sticky;top:20px;font-size:14px;line-height:1.35}
+#map ol{list-style:none;margin:0;padding:0}
+#map a{display:block;text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:7px 10px;background:var(--bg)}
+#map li+li{margin-top:16px;position:relative}
+#map li+li::before{content:"";position:absolute;left:50%;top:-12px;border:6px solid transparent;border-top-color:var(--soft);border-bottom:0;margin-left:-6px}
+#map small{display:block;color:var(--soft);font-size:12.5px}
+#map .loop{border:1px dashed var(--slate);border-radius:6px;padding:8px}
+#map .loop>small{text-align:center;margin-top:7px;color:var(--ink)}
+#map a[aria-current]{outline:2px solid var(--red);font-weight:600}#map a[aria-current] small{font-weight:400}
+#map .more{margin-top:18px;display:grid;gap:2px}#map .more a{border:0;background:none;padding:5px 0;text-decoration:underline}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}#map{position:static;max-width:340px;margin-bottom:36px}}
+main h2{font-size:clamp(30px,4vw,40px);margin-top:0}
+main section+section{margin-top:60px}
+.part{border-top:4px solid var(--ink);padding-top:16px}
+main .part+section{margin-top:36px}
+main>.part:not(:first-child){margin-top:96px}
+main h3{font:600 27px/1.15 "Source Serif 4",Georgia,serif;margin:0 0 12px;text-wrap:balance}
+main h4{font-size:17px;margin:26px 0 4px}
+figure{margin:22px 0;padding:18px;background:var(--panel);border-radius:6px}
+figcaption{font-size:14px;color:var(--soft);margin-top:12px}
+.pieces{display:flex;flex-wrap:wrap;gap:6px}
+.pieces>*{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 11px;font-weight:600;text-align:center}
+.pieces small{display:block;font-weight:400;color:var(--soft)}
+.pieces button[aria-pressed=true]{outline:2px solid var(--red)}
+.nums{font:14px/1.5 ui-monospace,Consolas,monospace;white-space:nowrap}
+code{font:14px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.code{border-left:3px solid var(--slate);padding:2px 0 2px 14px;margin:22px 0 0;font-size:14px;color:var(--soft)}
+.code pre{margin:0 0 4px;overflow-x:auto;color:var(--ink)}
+.wide{overflow-x:auto}.fit td,.fit th{white-space:nowrap;overflow-wrap:normal;padding-right:16px}.fit td:first-child,.fit th:first-child{white-space:normal;min-width:110px}figure table{font-size:15px}
+.arith{font-size:16px;margin:0}
+.block svg{display:block;width:100%;max-width:400px;height:auto;margin:auto}
+.block text{fill:var(--ink);font-size:14px}.block .s{fill:var(--soft);font-size:12.5px}
+#loss{width:100%;height:280px;display:block}#loss text{fill:var(--soft);font-size:13px}.grid{stroke:var(--line)}
+.tip{min-height:24px;font-size:14px;color:var(--soft);margin:0}
+.lora{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.lora div{display:grid;place-items:center;text-align:center;font-size:14px}
+.lora .w{width:150px;height:150px;border:1px solid var(--line);background:var(--bg)}.lora .a{height:150px;width:12px;background:var(--slate)}.lora .b{width:150px;height:12px;background:var(--slate)}
+.answer{padding:12px 0;border-top:1px solid var(--line)}.answer:first-child{border:0;padding-top:0}.answer p{margin:4px 0;font-size:15px;overflow-wrap:anywhere}.answer small{color:var(--soft);font-size:13px;display:block}
+figure .bar i{flex:none}.later{color:var(--soft)}
 </style>
 </head>
 <body>
 <header class="band">
   <h1>How a language model works</h1>
-  <p>A language model does one thing: given some text, it guesses what comes next. This page follows one guess through a real model, <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch">built from scratch in PyTorch</a> and loaded with GPT-2's weights. Every number here came out of that code.</p>
-  <nav aria-label="Sections"><a href="#text-to-numbers">Tokens</a><a href="#attention">Attention</a><a href="#block">The transformer</a><a href="#layers">Layers</a><a href="#next">Choosing a word</a><a href="#training">Training</a><a href="#finetuning">Finetuning</a><a href="#lora">LoRA</a><a href="index.html">Try the live demo</a></nav>
+  <p>A language model does one small job: it reads some text and guesses the next word. This page follows one sentence through the model, from the text going in to the word coming out. You don't need any background.</p>
+  <p>Everything shown comes from <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch">this project's own model</a>, a copy of GPT-2 built from scratch in Python. You can also <a href="index.html">try it live</a>.</p>
 </header>
+<div class="band page">
+<nav id="map" aria-label="The model, step by step">
+  <ol>
+    <li><a href="#s1">1. Cut the text into pieces</a></li>
+    <li><a href="#s2">2. Turn pieces into numbers</a></li>
+    <li><a href="#s3">3. Add the word order</a></li>
+    <li class="loop"><ol>
+      <li><a href="#s4">4. Attention<small>words share information</small></a></li>
+      <li><a href="#s5">5. Feed-forward<small>each word is worked on</small></a></li>
+    </ol><small><a href="#s6" style="border:0;background:none;padding:2px">6. Repeat 12 times</a></small></li>
+    <li><a href="#s7">7. Score every possible word</a></li>
+    <li><a href="#s8">8. Pick one, then start again</a></li>
+  </ol>
+  <div class="more"><a href="#learning">How it learns</a><a href="#measures">How well it does</a></div>
+</nav>
 <main>
-<section class="band tint">
-  <h2>144 readers, looking for the right word</h2>
-  <div class="split" style="align-items:center">
-    <div>
-      <p class="said" id="sentence" aria-label="Example sentence"></p>
-      <p id="head-note" aria-live="polite"></p>
-      <p class="hint">Words the chosen head looked at are shaded. The model gives “mat” a 78.7% chance.</p>
-    </div>
-    <div>
-      <div id="heads" role="group" aria-label="Attention heads by layer"></div>
-      <p class="hint">Each row is a layer and each square one of its 12 attention heads. Darker squares looked harder at the earlier word “mat”. Choose one to see everything it looked at.</p>
-    </div>
-  </div>
+<div class="part">
+  <h2>From input to output</h2>
+  <p>We'll give the model this unfinished sentence:</p>
+  <figure><div class="pieces"><div>The baker made a loaf of …</div></div><figcaption>The model's answer will be “bread”. The question is how it gets there.</figcaption></figure>
+  <p>The model has never seen a loaf. It is a long chain of multiplications and additions, and it only works on numbers. So the plan is to turn the words into numbers, let the numbers influence each other, and turn the result back into a word.</p>
+</div>
+
+<section id="s1">
+  <h3>1. Cut the text into pieces</h3>
+  <p>The model has a fixed list of 50,257 pieces of text, called <b>tokens</b>. A program called a tokenizer cuts the sentence into tokens and looks up each one's place in the list.</p>
+  <figure><div class="pieces" id="pieces"></div><figcaption>Each token with its number in the list. “bread” is on the list too, as number 8509.</figcaption></figure>
+  <p>Common words are usually one token. Rare words are built from several, so the model can read words it has never met. For example, “Tokenization” becomes “Token” and “ization”.</p>
+  <p>The token number is only a label, like a page number. It says nothing about meaning. That comes next.</p>
+  <div class="code"><pre><code>ids = tokenizer.encode("The baker made a loaf of")</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/data.py"><code>data.py</code></a></div>
 </section>
 
-<section class="band" id="text-to-numbers">
-  <h2>Text becomes numbers</h2>
-  <div class="split">
-    <div>
-      <p>The model can't read letters. A tokenizer first cuts the text into pieces from a fixed list of 50,257. Common words stay whole, and rarer ones are split.</p>
-      <div class="pieces" id="pieces"></div>
-      <p>Each piece then becomes 768 numbers, called its embedding. These start random, and training moves pieces that are used in similar ways closer together. A second set of numbers marks each position, because word order matters.</p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/data.py"><code>get_tokenizer</code></a>, and <code>tok_emb</code> and <code>pos_emb</code> in <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>GPTModel</code></a></p>
-    </div>
-    <div>
-      <h3>Closest words, by their 768 numbers</h3>
-      <div class="choice" id="near-choice" role="group" aria-label="Word"></div>
-      <table><thead><tr><th>Word</th><th>Similarity (1 is identical)</th></tr></thead><tbody id="near"></tbody></table>
-    </div>
-  </div>
+<section id="s2">
+  <h3>2. Turn each piece into a list of numbers</h3>
+  <p>To work with meaning, the model keeps a list of 768 numbers for every token. This list is called an <b>embedding</b>.</p>
+  <p>Think of a map, where two numbers give a town's position and nearby towns have similar numbers. An embedding is a position too, with 768 numbers instead of two. Words used in similar ways end up close together. In this model, the closest words to “baker” include “bakery”, “bake” and “brewer”.</p>
+  <figure><div class="wide"><table><thead><tr><th>Token</th><th>Its 768 numbers</th></tr></thead><tbody id="embeddings"></tbody></table></div><figcaption>Only the first three and the last are shown.</figcaption></figure>
+  <p>Nobody chose these numbers. They started out random, and training adjusted them until they were useful.</p>
+  <div class="code"><pre><code>self.tok_emb = nn.Embedding(vocab_size, emb_dim)   # 50257 rows, 768 columns</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>GPTModel</code></a></div>
 </section>
 
-<section class="band tint" id="attention">
-  <h2>Attention lets words use other words</h2>
-  <div class="split">
-    <div>
-      <p>On its own, “the” says little about what comes next. Attention lets it collect information from the words before it. Every word produces three things:</p>
-      <p><b>A query:</b> what am I looking for?<br><b>A key:</b> what do I contain?<br><b>A value:</b> what do I pass on if chosen?</p>
-      <p>The model compares one word's query with every earlier word's key. Softmax turns those scores into shares that add up to 100%, and the word receives that mix of values.</p>
-      <p>Two details matter. A mask hides later words, or the model could cheat by reading the answer. And 12 heads run side by side in each layer, so each can look for something different.</p>
-    </div>
-    <div>
-      <h3>The whole calculation</h3>
-      <pre class="wide"><code>scores  = queries @ keys.transpose(2, 3)
-scores  = scores.masked_fill(mask, -torch.inf)
-weights = torch.softmax(scores / head_dim**0.5, dim=-1)
-context = weights @ values</code></pre>
-      <p>In the example at the top, head 2 in layer 6 puts 75% of its attention on “mat”. It appears to have spotted that this sentence is repeating, and to look at what followed “the” last time.</p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>MultiHeadAttention</code></a>. Before that, <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/first.ipynb">the notebook</a> builds it up from a single head.</p>
-    </div>
-  </div>
+<section id="s3">
+  <h3>3. Add the word order</h3>
+  <p>“Dog bites man” and “man bites dog” use the same words but mean different things. The numbers so far don't say where a word stands, so the model has a second table with 768 numbers for each position: first, second, third and so on. It adds the two lists together.</p>
+  <figure><div class="wide fit"><table><tbody>
+    <tr><td>“baker”</td><td class="nums">&nbsp;0.15, −0.01, &nbsp;0.06, …</td></tr>
+    <tr><td>+ second position</td><td class="nums">&nbsp;0.02, −0.05, −0.09, …</td></tr>
+    <tr><td><b>= “baker” as the second word</b></td><td class="nums"><b>&nbsp;0.17, −0.06, −0.03, …</b></td></tr>
+  </tbody></table></div></figure>
+  <p>The sentence is now a table with 6 rows, one per token, and 768 columns. It keeps this shape all the way through the model. The next steps only change the numbers inside.</p>
+  <div class="code"><pre><code>x = self.tok_emb(in_idx) + self.pos_emb(positions)</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>GPTModel.forward</code></a></div>
 </section>
 
-<section class="band" id="block">
-  <h2>A transformer is one block, repeated 12 times</h2>
-  <div class="split">
-    <ol class="flow">
-      <li>Tokens and positions<small>768 numbers for each piece of text</small></li>
-      <li class="block">Attention<small>Words exchange information</small></li>
-      <li class="block">Feed-forward network<small>Each word is processed on its own: 768 numbers widen to 3,072 and return to 768</small></li>
-      <li>Repeat the two blue steps in all 12 layers</li>
-      <li>Output layer<small>One score for each of the 50,257 pieces</small></li>
-    </ol>
-    <div>
-      <p>Two more parts make a stack this deep trainable. Layer normalisation keeps the numbers in a steady range before each step. Shortcut connections add each step's input back to its output, so the learning signal reaches the early layers instead of fading.</p>
-      <h3>Where the 124 million weights are</h3>
-      <table><thead><tr><th>Part</th><th>Share of the weights</th></tr></thead><tbody id="weights"></tbody></table>
-      <p class="hint">The output layer reuses the token embeddings, so it's counted once.</p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>TransformerBlock</code>, <code>FeedForward</code>, <code>LayerNorm</code></a></p>
-    </div>
-  </div>
+<section id="s4">
+  <h3>4. Attention: words share information</h3>
+  <p>The next word has to be guessed from the last row, “of”. On its own, “of” could be followed by almost anything. The useful clues are in other rows: “baker” and “loaf”. <b>Attention</b> is the step that lets “of” collect information from them.</p>
+  <h4>How a word decides where to look</h4>
+  <p>From each word's numbers, the model works out three new, shorter lists:</p>
+  <p><b>Query:</b> what am I looking for?<br><b>Key:</b> what do I have to offer?<br><b>Value:</b> the information I hand over if someone picks me.</p>
+  <p>It's like searching a library. Your query is what you type, the keys are the labels on the books, and the values are what's inside them.</p>
+  <p>To see how well a query fits a key, the model multiplies their matching numbers and adds up the results. A bigger total is a better match. Here is the idea with made-up lists of two numbers:</p>
+  <figure><p class="arith">Query of “of”: <b>2, 1</b><br>Key of “loaf”: <b>3, 1</b> → 2×3 + 1×1 = <b>7</b>, a strong match<br>Key of “made”: <b>0, 1</b> → 2×0 + 1×1 = <b>1</b>, a weak match</p></figure>
+  <p>The scores are then turned into shares that add up to 100%. This calculation is called <b>softmax</b>. Here are the real ones from this model. Choose a word to see where it looks.</p>
+  <figure>
+    <div class="pieces" id="att-words" role="group" aria-label="Word that is looking"></div>
+    <table style="margin-top:14px"><thead><tr><th>Looks at</th><th>Match score</th><th>Share of attention</th></tr></thead><tbody id="att"></tbody></table>
+    <figcaption>Layer 1, head 7. Scores are scaled down before softmax to keep them in a steady range.</figcaption>
+  </figure>
+  <p>“of” gives 36% of its attention to “loaf” and 33% to “baker”. It then takes that mix of their values: 36% of what “loaf” offers, 33% of what “baker” offers, and a little from the rest. The row for “of” now carries a hint of baking.</p>
+  <h4>Two rules</h4>
+  <p><b>No looking ahead.</b> A word can only look at itself and the words before it. While training, the model practises guessing the next word at every position, so seeing later words would give the answer away. This is called the causal mask.</p>
+  <p><b>Twelve at once.</b> One way of looking isn't enough. The model does this 12 times side by side, each with its own queries, keys and values. Each one is called a <b>head</b>, and different heads learn to look for different things. Their results are joined back into 768 numbers.</p>
+  <div class="code"><pre><code>attn_scores  = queries @ keys.transpose(2, 3)             # compare
+attn_scores  = attn_scores.masked_fill(mask, -torch.inf)  # no looking ahead
+attn_weights = torch.softmax(attn_scores / self.head_dim**0.5, dim=-1)
+context_vec  = attn_weights @ values                      # mix</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>MultiHeadAttention</code></a>. <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/first.ipynb">The notebook</a> builds up to it from a single head.</div>
 </section>
 
-<section class="band tint" id="layers">
-  <h2>The answer forms along the way</h2>
-  <div class="split">
-    <div>
-      <p>What if the model had to answer early? Applying the output layer after each block shows its best guess so far. This technique is called the logit lens.</p>
-      <p>For “…The cat sat on the”, the early layers settle on “same”, a common word after “on the”. At layer 8 the guess switches to “mat”. The heads that look back at “mat” most are in layer 6 and later.</p>
-      <p>The last layer is less sure than the ones before it. It produces the real prediction, so it has to leave room for other reasonable words.</p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/inspect_model.py"><code>inspect_model</code></a>. <a href="index.html">Try it on your own text.</a></p>
-    </div>
-    <table><thead><tr><th>Layer</th><th>Best guess</th><th>How sure</th></tr></thead><tbody id="lens"></tbody></table>
-  </div>
+<section id="s5">
+  <h3>5. Feed-forward: each word is worked on</h3>
+  <p>Attention moved information between words. Now each row is processed on its own, without looking at the others. If attention is a group discussion, this is everyone going back to their desk to think about what they heard.</p>
+  <p>It happens in three small steps:</p>
+  <figure><div class="pieces"><div>768 numbers</div><div>widen to 3,072</div><div>quieten the weak ones</div><div>shrink back to 768</div></div></figure>
+  <p>Each of the 3,072 numbers can react to a different pattern in the row. The middle step, a function called GELU, lets strong reactions through and pushes weak or negative ones towards zero. Without it, stacking many layers would be no better than having one.</p>
+  <div class="code"><pre><code>nn.Linear(768, 3072), GELU(), nn.Linear(3072, 768)</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>FeedForward</code></a></div>
 </section>
 
-<section class="band" id="next">
-  <h2>From scores to a word</h2>
-  <div class="split">
-    <div>
-      <p>The model never outputs a word, only a score for every piece. Softmax turns the scores into chances, and one piece is picked. It's added to the text, and the whole process runs again.</p>
-      <p>Temperature changes how adventurous the pick is. Low values almost always take the favourite. High values give unlikely words a real chance.</p>
-      <p><label for="heat">Temperature <output id="heat-value">1.0</output></label><br><input type="range" id="heat" min="0.1" max="2" step="0.1" value="1"></p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/generate.py"><code>generate</code></a></p>
-    </div>
-    <div>
-      <h3 id="next-text"></h3>
-      <table><thead><tr><th>Next word</th><th>Chance</th></tr></thead><tbody id="chances"></tbody></table>
-      <p class="hint">Shares among the 40 likeliest pieces, the same as top-k sampling with k = 40.</p>
-    </div>
-  </div>
+<section id="s6">
+  <h3>6. Put them together, and repeat 12 times</h3>
+  <p>Attention and feed-forward together make one <b>transformer block</b>. Two helpers keep it stable:</p>
+  <figure class="block">
+    <svg viewBox="0 0 400 398" role="img" aria-label="One transformer block. The table passes through normalise and attention, and the original is added back. It then passes through normalise and feed-forward, and is added back again.">
+      <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--soft)"/></marker></defs>
+      <g fill="none" stroke="var(--soft)" stroke-width="1.5">
+        <path d="M150 28V52" marker-end="url(#arrow)"/><path d="M150 88V104" marker-end="url(#arrow)"/><path d="M150 144V164" marker-end="url(#arrow)"/>
+        <path d="M150 192V218" marker-end="url(#arrow)"/><path d="M150 254V270" marker-end="url(#arrow)"/><path d="M150 310V330" marker-end="url(#arrow)"/><path d="M150 358V376" marker-end="url(#arrow)"/>
+        <path d="M150 38H292V178H166" stroke="var(--red)" stroke-width="2" marker-end="url(#arrow)"/><path d="M150 204H292V344H166" stroke="var(--red)" stroke-width="2" marker-end="url(#arrow)"/>
+        <circle cx="150" cy="178" r="14" fill="var(--bg)"/><circle cx="150" cy="344" r="14" fill="var(--bg)"/>
+      </g>
+      <g fill="var(--bg)" stroke="var(--line)"><rect x="60" y="54" width="180" height="34" rx="4"/><rect x="60" y="220" width="180" height="34" rx="4"/></g>
+      <g fill="var(--bg)" stroke="var(--slate)" stroke-width="2"><rect x="60" y="106" width="180" height="38" rx="4"/><rect x="60" y="272" width="180" height="38" rx="4"/></g>
+      <g text-anchor="middle"><text x="150" y="20">6 rows × 768 numbers</text><text x="150" y="76">Normalise</text><text x="150" y="130" font-weight="600">Attention</text><text x="150" y="183">+</text><text x="150" y="242">Normalise</text><text x="150" y="296" font-weight="600">Feed-forward</text><text x="150" y="349">+</text><text x="150" y="390">same shape</text></g>
+      <text class="s" x="302" y="112">shortcut</text><text class="s" x="302" y="278">shortcut</text>
+    </svg>
+    <figcaption>One block. The red lines are the shortcuts.</figcaption>
+  </figure>
+  <p><b>Normalise.</b> After many multiplications, numbers can grow huge or shrink to nothing. Before each step, every row is rescaled to a steady range. This is called layer normalisation.</p>
+  <p><b>Shortcut.</b> The result of each step is added to the row it started from, not swapped for it. So each step only makes a correction, and nothing learned earlier is thrown away.</p>
+  <p>A block takes in 6 rows of 768 numbers and gives back the same shape, so blocks can be stacked. GPT-2 has 12, each with its own learned numbers. With every block, the row for “of” carries more about the whole sentence.</p>
+  <div class="code"><pre><code>x = x + self.att(self.norm1(x))
+x = x + self.ff(self.norm2(x))</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>TransformerBlock</code></a>, shown here without dropout, which is only used in training</div>
 </section>
 
-<section class="band tint" id="training">
-  <h2>Training: guess, measure, adjust</h2>
-  <div class="split">
-    <div>
-      <p>No one labels the data. The text is its own answer key: hide the next word, ask for a guess, and measure how little chance the model gave the right one. That measure is the loss. Backpropagation then works out which way to nudge every weight to lower it.</p>
-      <p>Here the model starts from random weights and trains on a single short story of about 5,000 tokens. Loss on that story keeps falling. Loss on a held-out part stops improving at around 6.1 and then rises. The model is memorising the story, not learning English.</p>
-      <p>That is why the rest of this project starts from GPT-2's published weights. The architecture is the same, so they can be copied in layer by layer.</p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/train.py"><code>train_model</code></a> and <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/pretrained.py"><code>load_gpt2</code></a></p>
-    </div>
-    <div>
-      <h3>Loss during training (lower is better)</h3>
-      <svg id="loss" role="img" aria-label="Line chart. Training loss falls from 9.8 to 0.4 over 85 steps. Held-out loss falls from 10.0 to about 6.1 by step 55, then rises to 6.5."></svg>
-      <p class="tip" id="loss-tip">Point at the chart to read values.</p>
-    </div>
-  </div>
+<section id="s7">
+  <h3>7. Score every possible word</h3>
+  <p>After the last block, the model takes the final row, the one for “of”. That row started out meaning just “of”. It now describes what should come after “The baker made a loaf of”.</p>
+  <p>The model compares it with the embedding of all 50,257 tokens, using the same multiply-and-add as before. A better match gets a higher score. Softmax then turns the scores into chances that add up to 100%.</p>
+  <figure><table><thead><tr><th>Next token</th><th>Score</th><th>Chance</th></tr></thead><tbody id="scores"></tbody></table><figcaption>The top five and one unlikely token. Only the differences between scores matter, so it's fine that they are all negative.</figcaption></figure>
+  <div class="code"><pre><code>x = self.final_norm(self.trf_blocks(x))
+return self.out_head(x)</code></pre>In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/model.py"><code>GPTModel.forward</code></a></div>
 </section>
 
-<section class="band" id="finetuning">
-  <h2>Finetuning gives it a job</h2>
-  <p>GPT-2 only continues text. Finetuning keeps its knowledge of language and trains it a little more, on examples of one task. This project does it in two ways.</p>
-  <div class="split">
-    <div>
-      <h3>Sorting messages: spam or not</h3>
-      <p>The output layer is swapped for a tiny one with two scores instead of 50,257. The last word's result is used, because it's the only one that has seen the whole message.</p>
-      <p>Trained on 898 text messages with LoRA, it sorted 256 of 258 unseen ones correctly. Spelling words as “fr33” or “f r e e” confused it, so the demo uses a second version that also trained on disguised messages. That one handles disguises much better but flags about twice as many normal messages by mistake.</p>
-      <p>Both lean on numbers, because 94% of the spam in the dataset contains one. So real one-time passwords are flagged, and short spam without a number gets through.</p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/spam.py"><code>spam.py</code></a></p>
-    </div>
-    <div>
-      <h3>Following instructions</h3>
-      <p>The model itself stays the same, and only the examples change. Each one shows an instruction and a good response in a fixed layout, and the model learns to write the response part.</p>
-      <p>After 913 examples it answers in the right form. It still can't look things up or calculate reliably: only 4 of 107 unseen answers matched the reference exactly.</p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/instruct.py"><code>instruct.py</code></a></p>
-    </div>
-  </div>
-  <h3>The same instructions, before and after</h3>
-  <div id="answers"></div>
+<section id="s8">
+  <h3>8. Pick one, then start again</h3>
+  <p>“bread” has the best chance, so it is added to the sentence. To write more, the longer sentence goes back in at step 1, and the model guesses again. That is how a chatbot writes a whole answer: one token at a time.</p>
+  <figure><p class="arith">The baker made a loaf of <b>bread</b><br>The baker made a loaf of bread<b>,</b><br>The baker made a loaf of bread, <b>and</b><br>The baker made a loaf of bread, and <b>the</b></p><figcaption>What the model really writes when it always takes the top choice.</figcaption></figure>
+  <p>Always taking the top choice often gets repetitive. So models usually pick at random, with likelier tokens picked more often. A setting called <b>temperature</b> controls how daring that is. You can change it in the <a href="index.html">live demo</a>, where it's called Randomness.</p>
+  <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/generate.py"><code>generate</code></a></div>
+  <h4>The whole journey</h4>
+  <div class="wide"><table><thead><tr><th>Step</th><th>What we have afterwards</th></tr></thead><tbody>
+    <tr><td>Text</td><td>“The baker made a loaf of”</td></tr><tr><td>1. Tokens</td><td>6 whole numbers</td></tr><tr><td>2–3. Embeddings and order</td><td>6 rows × 768 numbers</td></tr><tr><td>4–6. Twelve blocks</td><td>6 rows × 768 numbers, now full of context</td></tr><tr><td>7. Scores</td><td>50,257 chances for the next token</td></tr><tr><td>8. Pick</td><td>“bread”</td></tr>
+  </tbody></table></div>
 </section>
 
-<section class="band tint" id="lora">
-  <h2>LoRA: change 0.2% of it, keep the result</h2>
-  <div class="split">
-    <div>
-      <p>Full finetuning adjusts all 124 million weights and saves a complete new copy. LoRA freezes them. Beside each query and value layer it trains two thin matrices, whose product is a correction to the original.</p>
-      <div class="lora" aria-hidden="true"><div class="w">Frozen<br>768 × 768</div><div>+</div><div class="a" id="mat-a"></div><div>×</div><div class="b" id="mat-b"></div></div>
-      <p><label for="rank">Rank, the thin side <output id="rank-value">8</output></label><br><input type="range" id="rank" min="1" max="64" value="8"></p>
-      <p id="rank-note" aria-live="polite"></p>
-      <p class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/lora.py"><code>LoRALinear</code></a></p>
-    </div>
-    <div>
-      <h3>Measured on the spam task</h3>
-      <div class="wide"><table><thead><tr><th>Method</th><th>Weights trained</th><th>Time</th><th>Saved file</th><th>Accuracy</th></tr></thead><tbody>
-        <tr><td>Full finetuning</td><td>124,441,346</td><td>9.9 min</td><td>498 MB</td><td>98.4%</td></tr>
-        <tr><td>LoRA, rank 8</td><td>296,450</td><td>4.9 min</td><td>1.2 MB</td><td>99.2%</td></tr>
-        <tr><td>Last block only</td><td>7,090,946</td><td>2.9 min</td><td>28 MB</td><td>98.4%</td></tr>
-      </tbody></table></div>
-      <p class="hint">One run each, 5 epochs on 4 CPU cores, tested on 258 messages. The accuracies are effectively equal: the gap is two messages.</p>
-      <p>Small corrections have a practical benefit. The <a href="index.html">live demo</a> downloads GPT-2 once, then switches between the original, the spam checker and the instruction follower by swapping 1.2 MB files.</p>
-    </div>
-  </div>
+<div class="part" id="learning">
+  <h2>How it learns</h2>
+  <p>The model contains about 124 million numbers that can be adjusted, called <b>weights</b>. They include the embeddings and everything inside the blocks. At first they are random, and the model produces nonsense. Learning means adjusting them.</p>
+</div>
+<section>
+  <h3>Training: guess, compare, adjust</h3>
+  <p>Take any piece of text and hide the next word. Then:</p>
+  <p><b>Guess.</b> The model gives every token a chance, exactly as above.<br><b>Compare.</b> Look at the chance it gave the word that was really there. The lower it was, the bigger the error.<br><b>Adjust.</b> Work out, for every weight, which direction would make the error smaller. Move each one a tiny step that way.</p>
+  <p>Repeat this across millions of texts. No one has to label anything, because the text contains its own answers. To guess well, the model has to pick up spelling, grammar and many facts along the way.</p>
+  <p>That takes far more text and computing power than a personal computer has. So this project copies in the weights that OpenAI published for GPT-2. They fit because the design is the same.</p>
+  <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/train.py"><code>train_model</code></a> trains from random weights, and <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/pretrained.py"><code>load_gpt2</code></a> copies in the published ones</div>
+</section>
+<section>
+  <h3>Finetuning: teach it a job</h3>
+  <p>GPT-2 only knows how to continue text. <b>Finetuning</b> trains it a little more, on examples of one job. It already knows English, so a thousand examples can be enough. This project does it twice.</p>
+  <h4>Spotting spam</h4>
+  <p>Step 7 is replaced. Instead of scoring 50,257 tokens, the model gives just two scores: spam or not spam. They come from the last row, because only the last word has seen the whole message.</p>
+  <figure><p class="arith">“Congratulations! Claim your free $1000 prize now” → <b>spam</b><br>“Are we still on for dinner tonight?” → <b>not spam</b></p></figure>
+  <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/spam.py"><code>spam.py</code></a></div>
+  <h4>Following instructions</h4>
+  <p>Here the model stays exactly the same, and only the training text changes. Every example shows an instruction followed by a good answer, always in the same layout. The model learns that after an instruction comes an answer.</p>
+  <figure><p class="arith">### Instruction:<br>What is the capital of Australia?<br><br>### Response:<br><b>The capital of Australia is Canberra.</b></p></figure>
+  <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/instruct.py"><code>instruct.py</code></a></div>
+</section>
+<section>
+  <h3>LoRA: finetune with far fewer weights</h3>
+  <p>Finetuning normally adjusts all 124 million weights, which is slow and leaves you with a second full-size copy. <b>LoRA</b> leaves the original weights alone and trains a small correction beside them.</p>
+  <p>The weights that make queries are a square table of 768 × 768 numbers. LoRA adds two thin tables, 768 × 8 and 8 × 768. Multiplied together, they make a full-size correction that is added to the original. LoRA does the same for the values.</p>
+  <figure><div class="lora"><div class="w">Original<br>589,824 weights<br>frozen</div><div>+</div><div class="a"></div><div>×</div><div class="b"></div></div><figcaption>The two blue tables hold 12,288 numbers, about 2% of the original's.</figcaption></figure>
+  <p>It's like leaving a textbook as it is and adding sticky notes. The spam checker and the instruction follower are two sets of notes for the same book, and the live demo swaps between them.</p>
+  <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/lora.py"><code>LoRALinear</code></a></div>
+</section>
+
+<div class="part" id="measures">
+  <h2>How well it does</h2>
+  <p>Now that the parts are clear, here is what was measured, and what each number means.</p>
+</div>
+<section>
+  <h3>Loss: how surprised the model is</h3>
+  <p><b>Loss</b> is the error from the “compare” step. It is 0 if the model was certain of the right word, and grows as that word's chance shrinks. In our sentence, “bread” had a 40% chance, which is a loss of 0.9. A pure guess among all 50,257 tokens would be 10.8.</p>
+  <p>This chart shows the model learning from random weights, on one short story:</p>
+  <figure><svg id="loss" role="img" aria-label="Line chart. Loss on the story falls from 9.8 to 0.4 over 85 steps. Loss on unseen text falls from 10.0 to about 6.1 by step 55, then rises to 6.5."></svg><p class="tip" id="loss-tip">Point at the chart to read values.</p></figure>
+  <p>Blue is text it trained on, and red is a part it never saw. Blue keeps falling, but red stops improving around 6.1 and then rises. The model is memorising the story, not learning English. This is called <b>overfitting</b>, and it's why real training needs huge amounts of text.</p>
+</section>
+<section>
+  <h3>Watching the guess form</h3>
+  <p>What if we skipped the remaining blocks and jumped to step 7 early? This shows the model's best guess after each block, for “The baker made a loaf of”.</p>
+  <figure><table><thead><tr><th>Block</th><th>Best guess</th><th>Chance</th></tr></thead><tbody id="lens"></tbody></table></figure>
+  <p>The first blocks offer “the”, which often follows “of” in any text. From block 6 on, it's “bread”. The last block is less certain, because it gives the real prediction and must leave room for other sensible words.</p>
+  <div class="code">In the code: <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch/blob/main/llm_scratch/inspect_model.py"><code>inspect_model.py</code></a>. In the <a href="index.html">live demo</a> you can do this with any sentence.</div>
+</section>
+<section>
+  <h3>Accuracy: does the spam checker work?</h3>
+  <p><b>Accuracy</b> is the share of messages it sorts correctly. It has to be measured on messages the model never trained on, or it could just remember them. The checker trained with LoRA got 256 of 258 right, or 99.2%.</p>
+  <figure><table><thead><tr><th>The message was</th><th>It said spam</th><th>It said not spam</th></tr></thead><tbody><tr><td>Spam</td><td><b>142</b></td><td>1 missed</td></tr><tr><td>Normal</td><td>1 false alarm</td><td><b>114</b></td></tr></tbody></table></figure>
+  <p>It still has a weakness. In this dataset, 94% of spam messages contain a digit, so the model leans on numbers. It can flag a real one-time password, and miss short spam that has no number.</p>
+  <p>Spammers also disguise words. Training on some disguised messages helped, even with tricks that weren't in the training. The price was more false alarms on ordinary messages: about 2.5% instead of 1.2%. The live demo uses this second version.</p>
+  <figure><div class="wide fit"><table><thead><tr><th>Spam caught, out of 143</th><th>Standard</th><th>Trained on disguises</th></tr></thead><tbody><tr><td>Not disguised</td><td>142</td><td>143</td></tr><tr><td>fr33</td><td>143</td><td>140</td></tr><tr><td>f r e e</td><td>122</td><td>140</td></tr><tr><td>f.r.e.e (not trained on)</td><td>133</td><td>140</td></tr><tr><td>Lookalike letters (not trained on)</td><td>130</td><td>137</td></tr></tbody></table></div><figcaption>The standard version catches all the “fr33” spam, but it also flags 43 of 115 normal messages written that way. The second version flags 7.</figcaption></figure>
+</section>
+<section>
+  <h3>LoRA against full finetuning</h3>
+  <p>All three ways below learned the same spam task from the same 898 messages.</p>
+  <figure><div class="wide fit"><table><thead><tr><th>What was trained</th><th>Weights</th><th>Time</th><th>File</th><th>Accuracy</th></tr></thead><tbody><tr><td>Everything</td><td>124,441,346</td><td>9.9 min</td><td>498 MB</td><td>98.4%</td></tr><tr><td>LoRA</td><td>296,450</td><td>4.9 min</td><td>1.2 MB</td><td>99.2%</td></tr><tr><td>Last block only</td><td>7,090,946</td><td>2.9 min</td><td>28 MB</td><td>98.4%</td></tr></tbody></table></div><figcaption>One run each, on an ordinary processor with 4 cores.</figcaption></figure>
+  <p>Treat the accuracies as equal, because the gap is only two messages. The real difference is that LoRA got there with 0.2% of the weights and a file about 400 times smaller.</p>
+</section>
+<section>
+  <h3>Instructions: before and after</h3>
+  <p>Finetuning brought the loss on unseen instructions down from 3.5 to 1.4. The answers show what that means:</p>
+  <figure id="answers"></figure>
+  <p>It learned how to answer, but not more facts. Only 4 of 107 answers matched the reference word for word, and several sound right but are wrong. That's normal for a model this small.</p>
 </section>
 </main>
+</div>
 <footer class="band">
   <p><a href="index.html">Live demo</a> · <a href="https://github.com/snigdhareddyyyy-droid/LLM-from-scratch">Code on GitHub</a></p>
   <p>The implementation follows Sebastian Raschka's book <i>Build a Large Language Model (From Scratch)</i>. The weights are OpenAI's GPT-2, 124M version.</p>
 </footer>
-<script type="application/json" id="data">{"words":["The"," cat"," sat"," on"," the"," mat"," because"," it"," was"," tired","."," The"," cat"," sat"," on"," the"],"attention":[[[0.158,0.051,0.104,0.009,0.012,0.12,0.038,0.024,0.032,0.116,0.016,0.054,0.071,0.166,0.013,0.018],[0.029,0.001,0.0,0.016,0.36,0.0,0.0,0.007,0.0,0.0,0.001,0.077,0.0,0.0,0.015,0.492],[0.108,0.037,0.031,0.11,0.018,0.019,0.148,0.031,0.059,0.049,0.11,0.042,0.04,0.034,0.142,0.021],[0.008,0.0,0.0,0.0,0.001,0.001,0.001,0.004,0.005,0.009,0.012,0.046,0.029,0.037,0.196,0.649],[0.046,0.011,0.011,0.009,0.006,0.013,0.016,0.011,0.046,0.057,0.019,0.085,0.117,0.177,0.2,0.175],[0.111,0.05,0.022,0.062,0.254,0.007,0.014,0.168,0.034,0.002,0.011,0.087,0.011,0.006,0.025,0.137],[0.052,0.102,0.092,0.005,0.002,0.14,0.026,0.004,0.013,0.202,0.002,0.007,0.178,0.165,0.006,0.002],[0.019,0.002,0.005,0.003,0.004,0.004,0.017,0.011,0.018,0.014,0.088,0.08,0.062,0.195,0.195,0.285],[0.02,0.003,0.012,0.033,0.118,0.007,0.011,0.063,0.117,0.007,0.131,0.072,0.008,0.026,0.079,0.291],[0.144,0.047,0.041,0.064,0.059,0.029,0.078,0.058,0.054,0.039,0.065,0.09,0.045,0.041,0.074,0.073],[0.177,0.034,0.035,0.055,0.109,0.024,0.047,0.076,0.039,0.022,0.049,0.116,0.028,0.029,0.051,0.11],[0.153,0.038,0.046,0.061,0.069,0.055,0.063,0.063,0.047,0.066,0.086,0.035,0.04,0.045,0.06,0.073]],[[0.022,0.001,0.005,0.012,0.005,0.004,0.011,0.011,0.021,0.026,0.042,0.06,0.022,0.108,0.47,0.178],[0.039,0.005,0.007,0.01,0.006,0.007,0.042,0.018,0.036,0.037,0.227,0.077,0.098,0.098,0.182,0.111],[0.057,0.012,0.021,0.041,0.042,0.029,0.054,0.043,0.054,0.039,0.099,0.111,0.09,0.08,0.119,0.109],[0.542,0.011,0.016,0.018,0.02,0.017,0.029,0.022,0.028,0.025,0.05,0.051,0.039,0.039,0.045,0.048],[0.223,0.032,0.027,0.028,0.03,0.038,0.04,0.039,0.043,0.046,0.058,0.07,0.104,0.074,0.072,0.076],[0.256,0.024,0.018,0.069,0.05,0.008,0.097,0.058,0.036,0.015,0.161,0.066,0.02,0.012,0.065,0.045],[0.312,0.051,0.04,0.038,0.038,0.032,0.087,0.039,0.065,0.055,0.058,0.058,0.031,0.025,0.033,0.036],[0.29,0.031,0.031,0.039,0.04,0.049,0.085,0.031,0.043,0.05,0.092,0.058,0.031,0.024,0.05,0.057],[0.257,0.02,0.026,0.052,0.065,0.019,0.055,0.055,0.044,0.022,0.109,0.084,0.031,0.041,0.054,0.065],[0.344,0.016,0.02,0.045,0.088,0.012,0.05,0.051,0.056,0.016,0.031,0.098,0.031,0.032,0.04,0.072],[0.003,0.023,0.035,0.034,0.035,0.04,0.064,0.048,0.059,0.06,0.087,0.108,0.094,0.099,0.104,0.106],[0.078,0.0,0.001,0.003,0.145,0.0,0.001,0.005,0.003,0.001,0.059,0.313,0.002,0.003,0.009,0.377]],[[0.134,0.006,0.005,0.014,0.002,0.009,0.017,0.01,0.004,0.015,0.11,0.022,0.081,0.101,0.407,0.063],[0.601,0.028,0.016,0.028,0.013,0.024,0.062,0.013,0.044,0.033,0.063,0.03,0.013,0.004,0.015,0.013],[0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.002,0.0,0.007,0.058,0.848,0.074],[0.061,0.0,0.001,0.0,0.001,0.002,0.006,0.011,0.003,0.027,0.022,0.036,0.053,0.181,0.252,0.345],[0.243,0.0,0.001,0.001,0.001,0.001,0.012,0.002,0.006,0.004,0.15,0.02,0.029,0.113,0.227,0.191],[0.074,0.0,0.0,0.0,0.0,0.001,0.017,0.005,0.016,0.006,0.17,0.007,0.132,0.173,0.272,0.125],[0.213,0.004,0.006,0.009,0.012,0.006,0.03,0.023,0.021,0.012,0.322,0.15,0.021,0.031,0.063,0.077],[0.073,0.008,0.02,0.013,0.017,0.02,0.035,0.043,0.041,0.041,0.064,0.099,0.14,0.189,0.1,0.099],[0.064,0.0,0.001,0.001,0.0,0.001,0.005,0.003,0.03,0.016,0.044,0.008,0.014,0.283,0.44,0.091],[0.059,0.001,0.0,0.0,0.0,0.006,0.002,0.007,0.002,0.019,0.041,0.007,0.431,0.264,0.091,0.07],[0.089,0.019,0.025,0.015,0.016,0.032,0.038,0.043,0.037,0.058,0.069,0.086,0.116,0.154,0.106,0.099],[0.588,0.006,0.008,0.005,0.006,0.013,0.015,0.019,0.017,0.022,0.04,0.039,0.054,0.063,0.05,0.056]],[[0.884,0.002,0.002,0.008,0.034,0.0,0.003,0.012,0.008,0.0,0.005,0.029,0.0,0.0,0.002,0.009],[0.465,0.0,0.001,0.001,0.001,0.0,0.032,0.009,0.012,0.007,0.153,0.126,0.007,0.035,0.049,0.101],[0.186,0.0,0.0,0.0,0.0,0.0,0.001,0.001,0.007,0.003,0.004,0.003,0.011,0.222,0.399,0.163],[0.529,0.0,0.0,0.0,0.0,0.0,0.001,0.0,0.0,0.003,0.006,0.001,0.014,0.056,0.354,0.037],[0.842,0.013,0.008,0.005,0.015,0.009,0.007,0.007,0.009,0.003,0.015,0.014,0.016,0.012,0.006,0.018],[0.614,0.027,0.023,0.032,0.011,0.028,0.022,0.019,0.012,0.038,0.029,0.039,0.027,0.025,0.039,0.015],[0.33,0.004,0.001,0.0,0.0,0.002,0.003,0.012,0.005,0.011,0.056,0.018,0.235,0.154,0.071,0.098],[0.28,0.0,0.0,0.0,0.0,0.001,0.001,0.002,0.001,0.028,0.023,0.003,0.107,0.323,0.149,0.081],[0.324,0.0,0.0,0.0,0.0,0.0,0.004,0.001,0.004,0.002,0.045,0.004,0.013,0.109,0.437,0.055],[0.236,0.001,0.012,0.001,0.0,0.0,0.005,0.004,0.025,0.027,0.036,0.053,0.015,0.48,0.064,0.042],[0.637,0.002,0.003,0.004,0.015,0.006,0.011,0.008,0.003,0.01,0.033,0.016,0.012,0.022,0.044,0.175],[0.422,0.002,0.004,0.001,0.0,0.001,0.05,0.002,0.009,0.081,0.089,0.016,0.023,0.185,0.084,0.032]],[[0.219,0.0,0.001,0.002,0.0,0.0,0.002,0.0,0.002,0.009,0.026,0.017,0.011,0.196,0.413,0.1],[0.367,0.002,0.002,0.0,0.0,0.002,0.037,0.006,0.008,0.007,0.156,0.047,0.087,0.184,0.048,0.047],[0.789,0.012,0.011,0.003,0.008,0.007,0.02,0.007,0.004,0.006,0.055,0.039,0.011,0.014,0.004,0.011],[0.198,0.013,0.006,0.002,0.0,0.003,0.004,0.011,0.004,0.012,0.013,0.021,0.302,0.293,0.102,0.017],[0.55,0.016,0.031,0.099,0.027,0.003,0.002,0.004,0.005,0.002,0.011,0.023,0.015,0.039,0.141,0.031],[0.658,0.0,0.001,0.001,0.0,0.0,0.005,0.008,0.008,0.007,0.073,0.021,0.009,0.108,0.052,0.049],[0.615,0.01,0.005,0.003,0.002,0.008,0.007,0.006,0.008,0.018,0.034,0.026,0.081,0.073,0.064,0.04],[0.182,0.003,0.013,0.019,0.052,0.028,0.035,0.014,0.016,0.015,0.135,0.016,0.016,0.048,0.088,0.321],[0.705,0.008,0.018,0.018,0.012,0.032,0.054,0.024,0.011,0.027,0.035,0.01,0.006,0.01,0.016,0.013],[0.499,0.008,0.018,0.003,0.001,0.003,0.004,0.009,0.008,0.013,0.016,0.034,0.057,0.246,0.062,0.019],[0.838,0.004,0.016,0.032,0.005,0.005,0.015,0.008,0.016,0.001,0.023,0.003,0.002,0.009,0.018,0.004],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.999,0.001]],[[0.442,0.004,0.007,0.002,0.008,0.29,0.102,0.04,0.021,0.006,0.032,0.001,0.013,0.013,0.004,0.016],[0.249,0.0,0.0,0.0,0.001,0.748,0.001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.482,0.008,0.01,0.008,0.001,0.001,0.002,0.004,0.002,0.005,0.01,0.016,0.072,0.172,0.172,0.034],[0.446,0.012,0.011,0.003,0.002,0.007,0.033,0.008,0.007,0.008,0.127,0.13,0.075,0.084,0.024,0.024],[0.316,0.002,0.008,0.008,0.0,0.007,0.005,0.004,0.009,0.022,0.026,0.006,0.018,0.193,0.343,0.034],[0.487,0.033,0.002,0.001,0.005,0.325,0.076,0.003,0.002,0.016,0.003,0.006,0.033,0.001,0.001,0.006],[0.651,0.001,0.004,0.026,0.002,0.002,0.017,0.002,0.002,0.002,0.001,0.001,0.003,0.018,0.219,0.048],[0.176,0.004,0.054,0.004,0.001,0.003,0.004,0.001,0.002,0.004,0.005,0.013,0.019,0.639,0.055,0.016],[0.599,0.011,0.003,0.001,0.002,0.188,0.07,0.006,0.001,0.002,0.013,0.003,0.053,0.012,0.012,0.023],[0.693,0.028,0.012,0.023,0.027,0.038,0.028,0.012,0.007,0.009,0.033,0.021,0.017,0.008,0.018,0.026],[0.531,0.058,0.044,0.037,0.013,0.05,0.044,0.029,0.016,0.02,0.055,0.014,0.026,0.027,0.024,0.01],[0.618,0.015,0.004,0.01,0.063,0.009,0.004,0.004,0.005,0.003,0.016,0.016,0.025,0.008,0.021,0.18]],[[0.187,0.024,0.012,0.008,0.003,0.004,0.023,0.035,0.012,0.005,0.024,0.082,0.153,0.228,0.17,0.031],[0.604,0.084,0.024,0.018,0.002,0.059,0.033,0.008,0.002,0.01,0.037,0.004,0.036,0.041,0.032,0.005],[0.615,0.008,0.022,0.017,0.014,0.014,0.017,0.011,0.013,0.013,0.098,0.04,0.029,0.044,0.024,0.02],[0.677,0.03,0.016,0.003,0.002,0.017,0.022,0.008,0.004,0.008,0.041,0.034,0.055,0.06,0.009,0.012],[0.603,0.039,0.027,0.005,0.002,0.148,0.014,0.005,0.004,0.007,0.043,0.016,0.05,0.021,0.01,0.006],[0.54,0.01,0.006,0.004,0.004,0.026,0.016,0.015,0.008,0.026,0.086,0.042,0.085,0.041,0.037,0.055],[0.56,0.021,0.01,0.026,0.053,0.043,0.012,0.007,0.006,0.008,0.027,0.052,0.017,0.01,0.03,0.117],[0.393,0.033,0.042,0.033,0.017,0.092,0.016,0.015,0.025,0.04,0.027,0.036,0.026,0.102,0.08,0.023],[0.132,0.008,0.01,0.005,0.0,0.007,0.006,0.012,0.023,0.005,0.037,0.016,0.093,0.373,0.251,0.022],[0.631,0.005,0.0,0.0,0.002,0.341,0.003,0.001,0.001,0.0,0.0,0.0,0.013,0.0,0.0,0.002],[0.799,0.002,0.007,0.004,0.001,0.012,0.016,0.012,0.008,0.031,0.047,0.005,0.012,0.017,0.019,0.009],[0.264,0.003,0.013,0.006,0.002,0.003,0.141,0.015,0.017,0.015,0.198,0.114,0.02,0.112,0.062,0.015]],[[0.433,0.003,0.008,0.015,0.001,0.016,0.008,0.008,0.013,0.009,0.017,0.006,0.025,0.108,0.314,0.016],[0.468,0.005,0.006,0.005,0.01,0.296,0.136,0.016,0.01,0.006,0.017,0.007,0.007,0.004,0.002,0.004],[0.318,0.003,0.0,0.0,0.004,0.656,0.009,0.001,0.0,0.001,0.0,0.0,0.004,0.0,0.0,0.003],[0.44,0.041,0.017,0.007,0.003,0.035,0.023,0.019,0.008,0.011,0.053,0.031,0.154,0.092,0.039,0.028],[0.883,0.007,0.004,0.003,0.0,0.002,0.004,0.002,0.002,0.002,0.006,0.004,0.037,0.027,0.015,0.003],[0.767,0.007,0.012,0.008,0.003,0.029,0.035,0.012,0.007,0.009,0.057,0.019,0.009,0.012,0.01,0.004],[0.549,0.034,0.017,0.017,0.004,0.12,0.018,0.007,0.012,0.009,0.015,0.007,0.074,0.048,0.051,0.019],[0.12,0.001,0.007,0.003,0.005,0.091,0.669,0.038,0.02,0.009,0.028,0.003,0.002,0.002,0.001,0.002],[0.292,0.033,0.039,0.022,0.002,0.003,0.003,0.009,0.007,0.012,0.012,0.016,0.176,0.225,0.135,0.013],[0.347,0.032,0.012,0.002,0.0,0.04,0.026,0.006,0.004,0.003,0.038,0.036,0.24,0.173,0.032,0.01],[0.377,0.004,0.001,0.0,0.003,0.601,0.004,0.001,0.0,0.002,0.004,0.0,0.001,0.0,0.0,0.001],[0.571,0.061,0.006,0.002,0.002,0.184,0.003,0.004,0.002,0.004,0.003,0.0,0.134,0.011,0.004,0.009]],[[0.618,0.005,0.017,0.022,0.021,0.029,0.044,0.01,0.016,0.012,0.06,0.026,0.009,0.024,0.04,0.046],[0.689,0.013,0.003,0.006,0.009,0.139,0.111,0.005,0.003,0.0,0.003,0.002,0.011,0.0,0.001,0.005],[0.853,0.016,0.005,0.009,0.007,0.022,0.005,0.004,0.002,0.007,0.019,0.016,0.018,0.002,0.005,0.012],[0.91,0.004,0.003,0.001,0.002,0.021,0.03,0.001,0.001,0.0,0.008,0.011,0.001,0.002,0.001,0.003],[0.591,0.009,0.005,0.016,0.001,0.007,0.01,0.006,0.005,0.014,0.015,0.012,0.034,0.068,0.193,0.013],[0.284,0.013,0.02,0.009,0.003,0.006,0.014,0.011,0.016,0.016,0.075,0.037,0.064,0.302,0.116,0.013],[0.622,0.104,0.005,0.004,0.005,0.168,0.002,0.003,0.001,0.002,0.008,0.004,0.062,0.003,0.003,0.004],[0.088,0.001,0.006,0.034,0.003,0.012,0.014,0.005,0.004,0.007,0.03,0.005,0.01,0.114,0.63,0.038],[0.646,0.031,0.022,0.011,0.007,0.107,0.023,0.008,0.006,0.021,0.052,0.018,0.022,0.013,0.005,0.007],[0.775,0.019,0.026,0.011,0.007,0.029,0.008,0.01,0.009,0.025,0.026,0.01,0.017,0.012,0.006,0.008],[0.388,0.023,0.003,0.01,0.025,0.101,0.03,0.022,0.008,0.003,0.052,0.039,0.091,0.02,0.056,0.129],[0.879,0.043,0.011,0.002,0.001,0.034,0.002,0.004,0.003,0.005,0.007,0.001,0.003,0.003,0.001,0.001]],[[0.384,0.045,0.009,0.005,0.003,0.483,0.006,0.002,0.001,0.005,0.013,0.005,0.025,0.007,0.004,0.005],[0.923,0.002,0.003,0.004,0.004,0.032,0.01,0.003,0.003,0.003,0.005,0.002,0.002,0.001,0.001,0.004],[0.808,0.011,0.005,0.003,0.003,0.085,0.003,0.001,0.001,0.013,0.045,0.005,0.007,0.003,0.002,0.005],[0.183,0.015,0.014,0.025,0.004,0.011,0.024,0.012,0.024,0.025,0.08,0.044,0.076,0.157,0.285,0.021],[0.887,0.007,0.016,0.003,0.001,0.043,0.014,0.004,0.001,0.002,0.012,0.003,0.002,0.003,0.0,0.001],[0.678,0.021,0.018,0.032,0.05,0.021,0.005,0.011,0.005,0.005,0.004,0.03,0.021,0.015,0.02,0.066],[0.742,0.036,0.002,0.001,0.0,0.206,0.0,0.0,0.0,0.002,0.0,0.0,0.009,0.0,0.0,0.001],[0.819,0.023,0.002,0.003,0.003,0.061,0.005,0.007,0.002,0.004,0.01,0.008,0.025,0.009,0.008,0.012],[0.761,0.046,0.017,0.001,0.0,0.09,0.003,0.002,0.001,0.002,0.022,0.001,0.047,0.006,0.0,0.001],[0.851,0.004,0.003,0.003,0.004,0.116,0.002,0.001,0.0,0.002,0.003,0.001,0.002,0.001,0.001,0.005],[0.789,0.002,0.006,0.01,0.001,0.001,0.007,0.004,0.012,0.004,0.012,0.01,0.009,0.053,0.07,0.01],[0.876,0.025,0.012,0.003,0.003,0.047,0.003,0.001,0.002,0.001,0.005,0.002,0.01,0.003,0.002,0.004]],[[0.473,0.112,0.011,0.003,0.002,0.271,0.002,0.001,0.001,0.012,0.006,0.002,0.094,0.007,0.001,0.002],[0.656,0.007,0.005,0.012,0.01,0.258,0.003,0.001,0.0,0.02,0.004,0.003,0.007,0.002,0.003,0.008],[0.708,0.09,0.006,0.01,0.012,0.081,0.003,0.003,0.003,0.001,0.008,0.007,0.049,0.004,0.004,0.011],[0.563,0.012,0.041,0.035,0.035,0.113,0.011,0.002,0.002,0.022,0.044,0.029,0.032,0.022,0.008,0.03],[0.405,0.024,0.041,0.041,0.069,0.156,0.042,0.011,0.024,0.023,0.015,0.047,0.017,0.013,0.019,0.054],[0.988,0.001,0.0,0.001,0.0,0.0,0.0,0.0,0.0,0.0,0.002,0.001,0.002,0.002,0.001,0.001],[0.338,0.012,0.016,0.002,0.002,0.596,0.002,0.001,0.001,0.001,0.005,0.001,0.011,0.009,0.001,0.002],[0.229,0.011,0.005,0.015,0.035,0.525,0.012,0.012,0.01,0.001,0.045,0.018,0.013,0.004,0.018,0.048],[0.693,0.092,0.018,0.01,0.023,0.062,0.01,0.006,0.02,0.003,0.019,0.005,0.02,0.004,0.002,0.013],[0.924,0.001,0.001,0.002,0.001,0.001,0.003,0.001,0.003,0.001,0.01,0.008,0.003,0.006,0.026,0.011],[0.474,0.082,0.014,0.006,0.016,0.334,0.001,0.001,0.001,0.006,0.001,0.004,0.04,0.004,0.002,0.013],[0.064,0.001,0.003,0.16,0.017,0.662,0.003,0.0,0.0,0.0,0.002,0.0,0.0,0.001,0.077,0.009]],[[0.077,0.068,0.032,0.084,0.142,0.05,0.058,0.037,0.043,0.015,0.032,0.162,0.069,0.01,0.025,0.097],[0.542,0.151,0.014,0.018,0.019,0.049,0.008,0.013,0.007,0.015,0.016,0.017,0.099,0.004,0.007,0.021],[0.741,0.073,0.012,0.009,0.01,0.075,0.004,0.002,0.003,0.013,0.006,0.009,0.03,0.003,0.003,0.009],[0.388,0.044,0.024,0.058,0.059,0.036,0.031,0.01,0.017,0.03,0.039,0.144,0.028,0.011,0.051,0.031],[0.667,0.052,0.017,0.012,0.026,0.036,0.016,0.017,0.014,0.008,0.042,0.027,0.022,0.006,0.005,0.033],[0.64,0.012,0.018,0.013,0.015,0.229,0.009,0.004,0.005,0.005,0.01,0.007,0.005,0.008,0.004,0.017],[0.556,0.083,0.018,0.006,0.006,0.261,0.002,0.002,0.001,0.007,0.004,0.004,0.038,0.005,0.002,0.006],[0.81,0.049,0.007,0.003,0.012,0.051,0.003,0.004,0.001,0.008,0.006,0.007,0.028,0.001,0.001,0.009],[0.0,0.154,0.051,0.027,0.068,0.005,0.012,0.031,0.021,0.006,0.011,0.26,0.179,0.034,0.042,0.099],[0.818,0.012,0.01,0.004,0.004,0.113,0.003,0.002,0.001,0.013,0.003,0.002,0.005,0.002,0.001,0.006],[0.206,0.01,0.036,0.036,0.029,0.512,0.013,0.005,0.007,0.005,0.019,0.033,0.01,0.017,0.028,0.034],[0.314,0.017,0.008,0.143,0.027,0.022,0.013,0.005,0.005,0.015,0.182,0.036,0.003,0.007,0.175,0.028]]],"layers":[[" same",0.831],[" same",0.9147],[" same",0.9457],[" same",0.9465],[" same",0.9449],[" same",0.7251],[" same",0.6911],[" mat",0.6245],[" mat",0.7966],[" mat",0.9879],[" mat",0.9958],[" mat",0.7871]],"next":{"text":"When I got home, I made a cup of","scores":[[" tea",0.0],[" coffee",-0.617],[" soup",-3.649],[" chocolate",-4.005],[" milk",-4.257],[" ice",-4.319],[" hot",-4.417],[" cocoa",-4.621],[" jo",-4.726],[" white",-4.806],[" water",-4.808],[" the",-4.92],[" toast",-4.941],[" my",-4.97],[" cake",-5.056],[" bread",-5.121],[" rice",-5.151],[" o",-5.243],[" Tea",-5.321],[" vanilla",-5.349],[" honey",-5.392],[" cereal",-5.465],[" cold",-5.482],[" espresso",-5.484],[" ch",-5.537],[" butter",-5.539],[" apple",-5.548],[" wine",-5.558],[" te",-5.623],[" strawberry",-5.691],[" popcorn",-5.776],[" blue",-5.814],[" black",-5.825],[" sugar",-5.851],[" jam",-5.884],[" lemon",-5.904],[" cream",-5.907],[" pudding",-5.922],[" yogurt",-5.935],[" this",-5.967]]},"near":{"Paris":[["France",0.63],["French",0.58],["London",0.58],["Copenhagen",0.57],["Brussels",0.55]],"dog":[["dogs",0.8],["canine",0.65],["puppy",0.62],["pet",0.55],["cat",0.55]],"happy":[["happier",0.67],["unhappy",0.66],["pleased",0.63],["glad",0.62],["thrilled",0.62]],"three":[["four",0.89],["two",0.85],["five",0.85],["six",0.8],["seven",0.78]]},"loss":[[0,9.781,9.951],[5,8.111,8.339],[10,6.661,7.044],[15,5.961,6.604],[20,5.726,6.617],[25,5.201,6.33],[30,4.417,6.281],[35,4.069,6.227],[40,3.732,6.149],[45,2.85,6.156],[50,2.427,6.144],[55,2.104,6.138],[60,1.882,6.235],[65,1.32,6.251],[70,0.985,6.262],[75,0.717,6.336],[80,0.541,6.476],[85,0.391,6.504]],"answers":[{"instruction":"Convert 2 liters to milliliters.","before":"Write a response that is correct.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response","after":"2 liters is approximately 1 liter.","output":"2 liters is 2000 milliliters."},{"instruction":"What is the opposite of 'light'?","before":"What is the opposite of 'light'?\n\n### Response:\n\nWhat is the opposite of 'light'?\n\n### Response:\n\nWhat is the opposite of 'light'?\n\n### Response:\n\nWhat is the opposite of 'light'?\n\n### Response:","after":"The opposite of 'light' is 'dark'.","output":"The opposite of 'light' is 'heavy'."},{"instruction":"Name the composer of the Brandenburg Concertos.","before":"Name the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concert","after":"The composer of the Brandenburg Concertos is Wolfgang Schiller.","output":"The composer of the Brandenburg Concertos is Johann Sebastian Bach."},{"instruction":"What is the capital of Australia?","before":"The capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of","after":"The capital of Australia is Canberra.","output":"The capital of Australia is Canberra."}]}</script>
+<script type="application/json" id="data">{"words": ["The", "baker", "made", "a", "loaf", "of"], "ids": [464, 46412, 925, 257, 40134, 286], "embeddings": [[-0.07, -0.02, 0.06, 0], [0.15, -0.01, 0.06, 0], [0.05, 0.06, 0.06, -0.03], [-0.05, 0.01, 0.05, -0.04], [-0.11, -0.04, 0.06, -0.09], [-0.06, 0.02, 0.03, -0.07]], "attention": [[[-0.05, 1.0]], [[2.14, 0.775], [0.9, 0.225]], [[-0.11, 0.376], [0.3, 0.565], [-1.97, 0.059]], [[-0.79, 0.301], [-0.21, 0.539], [-1.6, 0.135], [-3.27, 0.025]], [[1.48, 0.398], [1.47, 0.394], [-0.68, 0.046], [0.09, 0.099], [-0.36, 0.063]], [[-1.15, 0.185], [-0.58, 0.328], [-1.97, 0.082], [-2.96, 0.03], [-0.5, 0.356], [-3.44, 0.019]]], "scores": [["bread", -79.74, 0.404], ["butter", -82.68, 0.021], ["dough", -82.95, 0.016], ["cake", -83.19, 0.013], ["the", -83.23, 0.012], ["stone", -89.42, 2.5e-05]], "layers": [["the", 0.469], ["the", 0.606], ["the", 0.51], ["course", 0.299], ["the", 0.113], ["bread", 0.209], ["bread", 0.443], ["bread", 0.378], ["bread", 0.857], ["bread", 0.937], ["bread", 0.834], ["bread", 0.404]], "loss": [[0, 9.781, 9.951], [5, 8.111, 8.339], [10, 6.661, 7.044], [15, 5.961, 6.604], [20, 5.726, 6.617], [25, 5.201, 6.33], [30, 4.417, 6.281], [35, 4.069, 6.227], [40, 3.732, 6.149], [45, 2.85, 6.156], [50, 2.427, 6.144], [55, 2.104, 6.138], [60, 1.882, 6.235], [65, 1.32, 6.251], [70, 0.985, 6.262], [75, 0.717, 6.336], [80, 0.541, 6.476], [85, 0.391, 6.504]], "answers": [{"instruction": "Convert 2 liters to milliliters.", "before": "Write a response that is correct.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response that is incorrect.\n\n### Response:\n\nWrite a response", "after": "2 liters is approximately 1 liter.", "output": "2 liters is 2000 milliliters."}, {"instruction": "Name the composer of the Brandenburg Concertos.", "before": "Name the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concertos.\n\n### Response:\n\nName the composer of the Brandenburg Concert", "after": "The composer of the Brandenburg Concertos is Wolfgang Schiller.", "output": "The composer of the Brandenburg Concertos is Johann Sebastian Bach."}, {"instruction": "What is the capital of Australia?", "before": "The capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of Australia.\n\n### Response:\n\nThe capital of Australia is the capital of", "after": "The capital of Australia is Canberra.", "output": "The capital of Australia is Canberra."}]}</script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
 const D = JSON.parse($("data").textContent);
 const el = (tag, text, className) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (className) e.className = className; return e; };
-const percent = (p) => (p > 0 && p < 0.001 ? "<0.1%" : (100 * p).toFixed(1) + "%");
-const barRow = (names, share, label = percent(share)) => {
-  const tr = el("tr"), td = el("td"), bar = el("div", "", "bar"), fill = el("i");
+const percent = (p) => (p < 0.001 ? "<0.1%" : (100 * p).toFixed(1) + "%");
+const number = (n) => n.toFixed(2).replace("-", "−");
+const row = (cells, share) => {
+  const tr = el("tr"), td = el("td"), bar = el("div", undefined, "bar"), fill = el("i");
   fill.style.setProperty("--p", share);
-  bar.append(fill, el("span", label));
+  bar.append(fill, el("span", percent(share)));
   td.append(bar);
-  tr.append(...names.map((n) => el("td", n)), td);
+  tr.append(...cells.map((c) => el("td", c)), td);
   return tr;
 };
-const pressOne = (group, chosen) => { for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", b === chosen); };
 
-// 144 attention heads
-const MAT = 5, last = D.words.length - 1;
-const spans = D.words.map((w) => el("span", w));
-$("sentence").append(...spans, el("b", "mat"));
-function chooseHead(layer, head, button) {
-  const weights = D.attention[layer][head];
-  spans.forEach((s, i) => { s.style.setProperty("--w", weights[i]); s.title = percent(weights[i]); });
-  const top = weights.map((_, i) => i).sort((a, b) => weights[b] - weights[a]).slice(0, 2);
-  const name = (i) => `“${D.words[i].trim()}”${i === last ? " (itself)" : i === 0 ? " (the first word)" : ""}`;
-  $("head-note").textContent = `Layer ${layer + 1}, head ${head + 1} looked mostly at ${name(top[0])}, ${percent(weights[top[0]])}, then ${name(top[1])}, ${percent(weights[top[1]])}.`;
-  pressOne($("heads"), button);
-}
-$("heads").append(el("span", ""), ...[...Array(12).keys()].map((i) => el("span", i + 1)));
-D.attention.forEach((layer, l) => {
-  $("heads").append(el("span", l + 1));
-  layer.forEach((weights, h) => {
-    const b = el("button");
-    b.type = "button";
-    b.style.setProperty("--v", weights[MAT]);
-    b.title = b.ariaLabel = `Layer ${l + 1}, head ${h + 1}: ${percent(weights[MAT])} on “mat”`;
-    b.onclick = () => chooseHead(l, h, b);
-    $("heads").append(b);
-    if (l === 5 && h === 1) chooseHead(l, h, b);
-  });
+// Steps 1 and 2
+D.words.forEach((word, i) => {
+  const piece = el("div", word);
+  piece.append(el("small", D.ids[i]));
+  $("pieces").append(piece);
+  const tr = el("tr"), [a, b, c, last] = D.embeddings[i].map((n) => number(n).padStart(5, "\u00a0"));
+  tr.append(el("td", word), el("td", `${a}, ${b}, ${c}, … ${last}`, "nums"));
+  $("embeddings").append(tr);
 });
 
-// Tokens and embeddings
-for (const [piece, id] of [["Token", 30642], ["ization", 1634], [" splits", 30778], [" unbelievably", 48943], [" long", 890], [" words", 2456], [".", 13]]) {
-  const d = el("div", piece);
-  d.append(el("small", id));
-  $("pieces").append(d);
+// Step 4: where each word looks
+function look(from) {
+  [...$("att-words").children].forEach((b, i) => b.setAttribute("aria-pressed", i === from));
+  $("att").replaceChildren(...D.words.map((word, i) => {
+    if (i <= from) return row([word, number(D.attention[from][i][0])], D.attention[from][i][1]);
+    const tr = el("tr", undefined, "later"), td = el("td", "hidden, it comes later");
+    td.colSpan = 2;
+    tr.append(el("td", word), td);
+    return tr;
+  }));
 }
-for (const word of Object.keys(D.near)) {
+D.words.forEach((word, i) => {
   const b = el("button", word);
   b.type = "button";
-  b.onclick = () => { pressOne($("near-choice"), b); $("near").replaceChildren(...D.near[word].map(([w, s]) => barRow([w], s, s.toFixed(2)))); };
-  $("near-choice").append(b);
-}
-$("near-choice").firstChild.click();
+  b.onclick = () => look(i);
+  $("att-words").append(b);
+});
+look(D.words.length - 1);
 
-// Weights per part, layers
-const parts = [["Feed-forward networks", 12 * 4722432], ["Token embeddings", 38597376], ["Attention", 12 * 2362368], ["Positions and norms", 786432 + 12 * 3072 + 1536]];
-const total = parts.reduce((sum, [, n]) => sum + n, 0);
-$("weights").append(...parts.map(([name, n]) => barRow([name], n / total)));
-$("lens").append(...D.layers.map(([w, p], i) => barRow([i + 1, w.trim()], p)));
+// Step 7 and the guess after each block
+$("scores").append(...D.scores.map(([word, score, chance]) => row([word, number(score)], chance)));
+$("lens").append(...D.layers.map(([word, chance], i) => row([i + 1, word], chance)));
 
-// Temperature
-$("next-text").textContent = D.next.text + "…";
-function drawChances() {
-  const t = Number($("heat").value), raw = D.next.scores.map(([, s]) => Math.exp(s / t)), sum = raw.reduce((a, b) => a + b);
-  $("heat-value").textContent = t.toFixed(1);
-  $("chances").replaceChildren(...raw.slice(0, 8).map((r, i) => barRow([D.next.scores[i][0].trim()], r / sum)));
+// Before and after finetuning
+for (const { instruction, before, after, output } of D.answers) {
+  const box = el("div", undefined, "answer");
+  box.append(el("b", instruction));
+  for (const [title, text] of [["Before", before.replace(/\s+/g, " ").slice(0, 80) + "…"], ["After", after], ["Reference answer", output]]) {
+    const p = el("p");
+    p.append(el("small", title), text);
+    box.append(p);
+  }
+  $("answers").append(box);
 }
-$("heat").oninput = drawChances;
-drawChances();
 
 // Loss chart
 const svg = $("loss");
 const add = (tag, attributes, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attributes) e.setAttribute(k, attributes[k]); if (text !== undefined) e.textContent = text; svg.append(e); return e; };
 let cursor, x;
 function drawLoss() {
-  const W = svg.clientWidth, H = 300, left = 28, right = 82, top = 12, bottom = 40;
+  const W = svg.clientWidth, H = 280, left = 28, right = 82, top = 12, bottom = 40;
   if (!W) return;
   svg.replaceChildren();
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -300,7 +349,7 @@ function drawLoss() {
   for (const v of [0, 20, 40, 60, 80]) add("text", { x: x(v), y: H - 20, "text-anchor": "middle" }, v);
   add("text", { x: (left + W - right) / 2, y: H - 2, "text-anchor": "middle" }, "Training step");
   cursor = add("line", { y1: top, y2: H - bottom, stroke: "var(--soft)", visibility: "hidden" });
-  [["--train", 1, "Training"], ["--val", 2, "Held-out"]].forEach(([colour, column, name]) => {
+  [["--train", 1, "Trained on"], ["--val", 2, "Unseen"]].forEach(([colour, column, name]) => {
     add("polyline", { points: D.loss.map((r) => `${x(r[0])},${y(r[column])}`).join(" "), fill: "none", stroke: `var(${colour})`, "stroke-width": 2.5, "stroke-linejoin": "round" });
     const end = D.loss.at(-1);
     add("circle", { cx: x(end[0]), cy: y(end[column]), r: 4, fill: `var(${colour})` });
@@ -309,34 +358,21 @@ function drawLoss() {
 }
 svg.onpointermove = (event) => {
   const at = event.clientX - svg.getBoundingClientRect().left;
-  const row = D.loss.reduce((a, b) => (Math.abs(x(b[0]) - at) < Math.abs(x(a[0]) - at) ? b : a));
-  cursor.setAttribute("x1", x(row[0])); cursor.setAttribute("x2", x(row[0])); cursor.setAttribute("visibility", "visible");
-  $("loss-tip").textContent = `Step ${row[0]}: training ${row[1].toFixed(2)}, held-out ${row[2].toFixed(2)}`;
+  const nearest = D.loss.reduce((a, b) => (Math.abs(x(b[0]) - at) < Math.abs(x(a[0]) - at) ? b : a));
+  cursor.setAttribute("x1", x(nearest[0])); cursor.setAttribute("x2", x(nearest[0])); cursor.setAttribute("visibility", "visible");
+  $("loss-tip").textContent = `Step ${nearest[0]}: trained on ${nearest[1].toFixed(2)}, unseen ${nearest[2].toFixed(2)}`;
 };
-const resize = new ResizeObserver(drawLoss);
-resize.observe(svg);
+new ResizeObserver(drawLoss).observe(svg);
 
-// Before and after
-for (const { instruction, before, after, output } of D.answers) {
-  const box = el("div", undefined, "answer");
-  box.append(el("h3", instruction));
-  for (const [title, text] of [["Original GPT-2", before.replace(/\s+/g, " ").slice(0, 90) + "…"], ["After finetuning", after], ["Reference answer", output]]) {
-    const p = el("p");
-    p.append(el("small", title), text);
-    box.append(p);
-  }
-  $("answers").append(box);
+// Mark the current step on the map
+const links = [...document.querySelectorAll("#map a")];
+const targets = links.map((a) => document.querySelector(a.hash)).sort((a, b) => a.offsetTop - b.offsetTop);
+function mark() {
+  const now = targets.findLast((t) => t.getBoundingClientRect().top < innerHeight * 0.35);
+  for (const a of links) now && a.hash === "#" + now.id ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current");
 }
-
-// LoRA rank
-function drawRank() {
-  const r = Number($("rank").value), n = 2 * 768 * r, full = 768 * 768;
-  $("rank-value").textContent = r;
-  $("mat-a").style.width = $("mat-b").style.height = Math.max(3, (170 * r) / 64 / 2) + "px";
-  $("rank-note").textContent = `At rank ${r}, a layer trains ${n.toLocaleString("en")} numbers instead of ${full.toLocaleString("en")}, or ${percent(n / full)}. The thin matrices are drawn wider than they really are.`;
-}
-$("rank").oninput = drawRank;
-drawRank();
+addEventListener("scroll", mark, { passive: true });
+mark();
 }
 </script>
 </body>
